@@ -20,7 +20,7 @@ const KEY = 'mint-write-key'
 const secret = () => local ? location.hash.slice(1) || sessionStorage.getItem(KEY) : localStorage.getItem(KEY)
 async function enter(key, keep) {
   const s = storage({ repo: site.repo, key, local }); await s.hello(); store = s; if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) localStorage.setItem(KEY, key)
-  $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local; await refresh()
+  $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local; await refresh()
 }
 $('#make').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: '민트쌤 글방', description: '글방에 글 올리기', target_name: site.repo.split('/')[0], expires_in: '365', contents: 'write' })}`
 $('#key').onclick = () => { $('#keys-note').textContent = ''; $('#secret').value = ''; $('#forget').hidden = !localStorage.getItem(KEY); $('#keys').showModal() }
@@ -46,6 +46,7 @@ function list() {
 
 // ---------- 쓰는 중인 것 ----------
 const fresh = board => ({ id: `${board}/new-${Date.now().toString(36)}`, board, title: '', at: Date.now(), ...(board === 'books' ? { author: '', line: '', review: '', read: '', rating: '' } : { date: today(), summary: '', body: '', pictures: [] }) })
+$('#look').hidden = true
 const start = board => { open = board; show(fresh(board)); $(board === 'books' ? '#query' : '#title').focus() }
 async function load(key) {
   if (mine.has(key)) return show(mine.get(key)); const [board, n] = key.split('/')
@@ -66,7 +67,7 @@ function show(d) {
   flush(); now = d; body.classList.add('editing'); $('#blank').hidden = true; $('#post').hidden = kind() !== 'post'; $('#book').hidden = kind() !== 'book'
   for (const [k, s] of Object.entries(FIELD[kind()])) $(s).value = d[k] ?? ''
   if (kind() === 'book') { $('#found').hidden = true; $('#found-note').textContent = ''; $('#query').value = ''; $('#b-away').textContent = d.up ? '책 빼기' : '지우기' } else $('#away').textContent = d.up ? '공개 내리기' : '지우기'
-  $('#look').hidden = kind() === 'book'; if (kind() === 'book') see(false); say(''); list(); arm(); draw(true); scrollTo(0, 0); $('main').scrollTop = 0
+  $('#look').hidden = kind() === 'book'; see(kind() === 'post' && side); say(''); list(); arm(); draw(true); scrollTo(0, 0); $('main').scrollTop = 0
 }
 for (const [k, set] of Object.entries(FIELD)) for (const [name, s] of Object.entries(set)) $(s).addEventListener('input', () => { if (!now || kind() !== k) return; now[name] = $(s).value; touch(); draw() })
 for (const s of ['#title', '#summary', '#b-title']) $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ({ '#title': $('#summary'), '#summary': $('#body'), '#b-title': $('#b-author') })[s].focus() } })
@@ -108,7 +109,8 @@ for (const t of ['dragover', 'dragleave', 'drop']) addEventListener(t, e => { if
 const frame = $('#paper iframe'), urls = new Map()
 const pictures = d => new Proxy(new Map(), { get: (_, k) => k !== 'get' ? undefined : name => { const p = d.pictures.find(p => p.name === name); if (p) { if (!urls.has(p.blob)) urls.set(p.blob, URL.createObjectURL(p.blob)); return { src: urls.get(p.blob), video: /^video/.test(p.blob.type) } } const f = d.up && files.find(f => f.path === `posts/${d.board}/${d.n}/${name}`); return f && { src: `https://raw.githubusercontent.com/${site.repo}/main/${f.path}`, video: /\.(mp4|webm)$/.test(name) } } })
 const see = on => { body.classList.toggle('seeing', on); $('#paper').hidden = !on; $('#look').setAttribute('aria-pressed', on); if (on) draw(true) }
-$('#look').onclick = () => see($('#paper').hidden)
+let side = matchMedia('(min-width: 1280px)').matches // 넓은 화면에서는 글을 열면 미리보기를 곁에 둔다
+$('#look').onclick = () => { side = $('#paper').hidden; see(side) }
 let drawing
 const paint = () => {
   const doc = frame.contentDocument, set = (s, t) => { doc.querySelector(s).firstChild.data = t }; if (!now || kind() !== 'post' || !doc?.querySelector('.text')) return
@@ -168,5 +170,4 @@ async function keep(d) { d.at = Date.now(); mine.set(d.id, d); await drafts.save
 // ---------- 시작 ----------
 for (const d of await drafts.all().catch(() => [])) mine.set(d.id, d); list()
 if (shared) { say(`글쓰기는 <a href="${site.home.replace(/\/$/, '')}${site.base}write/">놀이터 주소</a>에서 열어 주세요.`, true, true); $('#key').hidden = true }
-else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say('처음 한 번만 열쇠를 넣으면 돼요.'); $('#key').classList.add('main') }
-if (matchMedia('(min-width: 1280px)').matches) see(true)
+else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say('처음 한 번만 열쇠를 넣으면 돼요.'); $('#key').classList.replace('quiet', 'main') }
