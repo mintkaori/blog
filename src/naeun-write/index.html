@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#f6f2fb">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: data: blob:; font-src 'self'; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<title>나은이의 글쓰기</title>
+<link rel="icon" type="image/svg+xml" href="%%BASE%%naeun/write/mark.svg">
+<link rel="stylesheet" href="%%BASE%%write/font.css?%%STAMP%%">
+<link rel="stylesheet" href="%%BASE%%naeun/write/write.css?%%STAMP%%">
+<script type="application/json" id="site">%%SITE%%</script>
+<script type="module" src="%%BASE%%naeun/write/app.js?%%STAMP%%"></script>
+</head>
+<body>
+<header class="bar">
+  <a class="name" href="/naeun/">나<span class="eun">은</span>이의 글쓰기</a>
+  <p id="state" role="status"></p>
+  <button type="button" id="back" class="quiet" hidden>처음으로</button>
+  <button type="button" id="key" class="quiet">열쇠</button>
+  <button type="button" id="send" class="main" disabled>올리기</button>
+</header>
+
+<main>
+  <section id="home">
+    <div class="start">
+      <button type="button" class="big book" data-new="book"><b>독서감상문 쓰기</b><span>읽은 책과 내 생각</span></button>
+      <button type="button" class="big art" data-new="art"><b>그림 올리기</b><span>그린 것, 만든 것, 찍은 것</span></button>
+    </div>
+    <h2>내가 쓴 감상문</h2><ul class="mine" id="my-books"></ul>
+    <h2>내 그림</h2><ul class="mine" id="my-art"></ul>
+    <h2>좋아하는 것</h2>
+    <form id="like-add" class="like-add" autocomplete="off">
+      <input type="url" id="like-url" inputmode="url" placeholder="유튜브 채널이나 영상의 주소를 붙여 넣어요" aria-label="좋아하는 것의 주소" maxlength="500">
+      <div class="like-row"><span class="seg" role="group" aria-label="누가 볼까요?"><button type="button" data-like-who="family" aria-pressed="true">우리 가족만</button><button type="button" data-like-who="all" aria-pressed="false">모두</button></span><button type="submit" class="main">담기</button></div>
+    </form>
+    <ul class="likes" id="my-likes"></ul>
+    <div id="toys-part" hidden>
+      <h2>놀이 상자</h2>
+      <p class="tip">민트쌤이 만든 앱이에요. 누르면 놀이 상자에 들어가고, 다시 누르면 빠져요.</p>
+      <ul class="toys" id="my-toys"></ul>
+    </div>
+  </section>
+
+  <form id="book" autocomplete="off" hidden>
+    <div class="find"><input type="search" id="query" placeholder="책 제목이나 서점의 책 주소" aria-label="책 찾기"><button type="button" id="find">찾기</button></div>
+    <ul id="found" hidden></ul>
+    <p id="found-note" class="tip" role="status"></p>
+    <div class="pair">
+      <label class="cover"><input type="file" id="cover" accept="image/*" capture="environment"><img id="cover-img" alt="" hidden><span id="cover-hint">표지 사진</span></label>
+      <div class="facts">
+        <input id="b-book" placeholder="책 제목" aria-label="책 제목" maxlength="160">
+        <input id="b-author" placeholder="지은이" aria-label="지은이" maxlength="120">
+        <div class="stars" role="radiogroup" aria-label="별점"></div>
+      </div>
+    </div>
+    <textarea id="b-title" rows="1" placeholder="감상문 제목(비워 두면 ‘책 제목을 읽고’)" aria-label="감상문 제목" maxlength="120"></textarea>
+    <textarea id="b-summary" rows="2" placeholder="이 책을 한 문장으로 말하면" aria-label="한 문장" maxlength="200"></textarea>
+    <div class="seeds" role="toolbar" aria-label="생각 꺼내기">
+      <button type="button" data-seed="가장 기억에 남는 장면은 ">기억에 남는 장면</button><button type="button" data-seed="그때 든 생각은 ">그때 든 생각</button><button type="button" data-seed="왜냐하면 ">왜 그렇게 생각했는지</button><button type="button" data-seed="내가 주인공이라면 ">나라면</button><button type="button" data-seed="이 책을 ">추천하고 싶은 사람</button>
+    </div>
+    <textarea id="b-body" placeholder="자유롭게 써요. 위의 단추를 누르면 생각을 꺼낼 첫 말이 들어가요." aria-label="감상문"></textarea>
+  </form>
+
+  <form id="art" autocomplete="off" hidden>
+    <label class="drop"><input type="file" id="pics" accept="image/*" multiple><b>그림이나 사진 고르기</b><span>여러 장을 한꺼번에 골라도 돼요. 첫 장이 대표 그림이 돼요.</span></label>
+    <ul id="thumbs"></ul>
+    <textarea id="a-title" rows="1" placeholder="제목" aria-label="제목" maxlength="80"></textarea>
+    <textarea id="a-note" rows="2" placeholder="무엇을 그렸는지, 어떻게 만들었는지 한두 줄" aria-label="설명" maxlength="200"></textarea>
+    <div class="albums" role="radiogroup" aria-label="앨범"></div>
+  </form>
+
+  <footer class="who" id="who" hidden>
+    <span>누가 볼까요?</span>
+    <button type="button" data-who="family" aria-pressed="true">우리 가족만</button>
+    <button type="button" data-who="all" aria-pressed="false">모두</button>
+    <label>날짜 <input type="date" id="date"></label>
+    <button type="button" id="away" class="quiet">지우기</button>
+  </footer>
+</main>
+
+<dialog id="keys">
+  <form method="dialog">
+    <h2>이 기기에서 올리기</h2>
+    <p>어른이 GitHub에서 만든 열쇠를 한 번만 넣으면 돼요.</p>
+    <ol>
+      <li><a id="make" target="_blank" rel="noopener">열쇠 만들기</a>를 눌러 GitHub에 로그인해요.</li>
+      <li><b>Repository access</b>에서 <b>Only select repositories</b>를 누르고 <b>blog</b>와 <b>naeun-family</b> 둘을 골라요.</li>
+      <li>맨 아래 <b>Generate token</b>을 누르고, 나온 글자를 복사해 여기에 붙여 넣어요.</li>
+    </ol>
+    <input type="password" id="secret" placeholder="github_pat_…" aria-label="GitHub 열쇠" autocomplete="off" spellcheck="false">
+    <p class="tip">열쇠는 이 기기에만 남아요. 이 기기를 잃어버리면 GitHub에서 열쇠를 지워 주세요.</p>
+    <p id="keys-note" class="warn" role="alert"></p>
+    <div class="row"><button type="button" id="forget" class="quiet">열쇠 지우기</button><button type="button" class="quiet" data-close>닫기</button><button type="button" id="keep" class="main">넣기</button></div>
+  </form>
+</dialog>
+
+<dialog id="sure">
+  <form method="dialog">
+    <h2></h2>
+    <div class="why"></div>
+    <div class="row"><button value="no" class="quiet">더 고치기</button><button value="yes" class="main"></button></div>
+  </form>
+</dialog>
+</body>
+</html>

@@ -8,6 +8,7 @@ import sharp from 'sharp'
 import { card } from './card.mjs'
 import { esc, plain, render } from './markdown.mjs'
 import { check } from './head.mjs'
+import { naeun } from './naeun.mjs'
 import { readPosts } from './posts.mjs'
 import { webFont } from './type.mjs'
 
@@ -129,8 +130,9 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   // ---------- 글꼴: 모든 쪽에서 쓰는 묶음 하나 + 글마다 모자란 글자만 ----------
   const common = (await readFile(at('font/common.txt'), 'utf8')).trim(), latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '–—·…‘’“”×→−±≤≥°%'
   const shell = [...pages].filter(([k]) => !posts.some(p => k === p.path + 'index.html')).map(([, v]) => v).join('')
-  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }
-  const core = new Set([...latin, ...common, ...(shell.match(KO) || []), ...(JSON.stringify(books).match(KO) || []), ...(posts.map(p => p.title).join('').match(KO) || [])]), main = await font([...core].join(''), 'base', dist)
+  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }, kid = await naeun({ root: here, dist, base, quiet })
+  const core = new Set([...latin, ...common, ...(shell.match(KO) || []), ...(JSON.stringify(books).match(KO) || []), ...(kid.text.match(KO) || []), ...(posts.map(p => p.title).join('').match(KO) || [])]), main = await font([...core].join(''), 'base', dist)
+  const ks = new TextDecoder('euc-kr').decode(Uint8Array.from({ length: 25 * 94 * 2 }, (_, i) => i % 2 ? 0xA1 + (i >> 1) % 94 : 0xB0 + Math.floor((i >> 1) / 94))), full = await font(latin + ks + 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ', 'full', dist)
   for (const p of posts) {
     const lack = [...new Set(pages.get(p.path + 'index.html').match(KO) || [])].filter(c => !core.has(c)); let link = ''
     if (lack.length) { const f = await font(lack.join(''), 'more', dist), css = `@font-face{font-family:MintGarden;src:url('${base}${f.file}') format('woff2');font-weight:45 930;font-display:swap;unicode-range:${f.range}}`, file = `f/more-${hash(css)}.css`; await writeFile(join(dist, file), css); link = `\n<link rel="stylesheet" href="${base}${file}">` }
@@ -147,7 +149,7 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   const cards = at('.cache', 'cards'); await mkdir(cards, { recursive: true })
   const draw = async (title, small, out) => { const keep = join(cards, hash(title + small + 'v1') + '.png'); if (!existsSync(keep)) await writeFile(keep, await card(title, small)); await copyFile(keep, join(dist, out)) }
   await draw(site.name, site.line, 'card.png'); for (const p of posts) await draw(p.title, p.board.name, p.path + 'card.png')
-  await writeFile(join(dist, 'posts.json'), JSON.stringify({ name: site.name, font: { src: base + main.file, range: main.range }, boards: site.boards.map(b => ({ id: b.id, name: b.name, line: b.line, url: `${base}${b.id}/`, count: of(b.id).length })), posts: posts.slice(0, 40).map(p => ({ board: p.board.id, title: p.title, summary: p.summary, date: p.date, url: p.url })) }))
+  await writeFile(join(dist, 'posts.json'), JSON.stringify({ name: site.name, font: { src: base + main.file, range: main.range }, full: { src: base + full.file }, boards: site.boards.map(b => ({ id: b.id, name: b.name, line: b.line, url: `${base}${b.id}/`, count: of(b.id).length })), posts: posts.slice(0, 40).map(p => ({ board: p.board.id, title: p.title, summary: p.summary, date: p.date, url: p.url })) }))
   const rss = s => esc(s).replace(/%%/g, ''), abs = html => html.replace(/(src|href)="\//g, `$1="${site.origin}/`)
   await writeFile(join(dist, 'feed.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${site.name}</title><link>${root}</link><description>${rss(site.line)}</description><language>ko</language><atom:link href="${root}feed.xml" rel="self" type="application/rss+xml"/>${posts.slice(0, 20).map(p => `<item><title>${rss(p.title)}</title><link>${root}${p.path}</link><guid>${root}${p.path}</guid><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate><category>${p.board.name}</category><description>${esc(abs(p.html))}</description></item>`).join('')}</channel></rss>\n`)
   await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.boards.map(b => b.id + '/'), ...posts.map(p => p.path)].map(u => `<url><loc>${root}${u}</loc></url>`).join('')}</urlset>\n`)
@@ -161,11 +163,17 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   await copyFile(at('scripts/head.mjs'), join(desk, 'head.js')); await copyFile(fileURLToPath(import.meta.resolve('marked')), join(desk, 'marked.js'))
   await writeFile(join(desk, 'markdown.js'), (await readFile(at('scripts/markdown.mjs'), 'utf8')).replace("from 'marked'", "from './marked.js'"))
   await writeFile(join(desk, 'posts.json'), JSON.stringify(posts.map(p => ({ sha: blob(p.source.replaceAll('\r\n', '\n')), title: p.title, date: p.date, summary: p.summary }))))
-  const ks = new TextDecoder('euc-kr').decode(Uint8Array.from({ length: 25 * 94 * 2 }, (_, i) => i % 2 ? 0xA1 + (i >> 1) % 94 : 0xB0 + Math.floor((i >> 1) / 94))), full = await font(latin + ks + 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ', 'full', dist)
   await writeFile(join(desk, 'font.css'), `@font-face{font-family:MintGarden;src:url('${base}${full.file}') format('woff2');font-weight:45 930;font-display:swap}\n`)
   const info = { repo: site.repo, origin: site.origin, base, home: site.home, mail: site.mail, boards: site.boards, style: base + cssFile, script: base + jsFile }
   const stamp = hash((await Promise.all(['src/write/app.js', 'src/write/github.js', 'src/write/write.css', 'scripts/markdown.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
   await writeFile(join(desk, 'index.html'), (await readFile(at('src/write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', stamp).replace('%%SITE%%', () => JSON.stringify(info).replaceAll('<', '\\u003c')))
+  // ---------- 나은이의 글쓰기: 글쓰기의 부품을 함께 쓴다 ----------
+  const pen = join(dist, 'naeun', 'write'), own = ['app.js', 'write.css', 'likes.js']; await mkdir(pen, { recursive: true })
+  for (const file of [...own, 'mark.svg']) await copyFile(at('src/naeun-write', file), join(pen, file))
+  await writeFile(join(pen, 'index.json'), JSON.stringify(kid.index)); await writeFile(join(dist, 'naeun', 'family.json'), JSON.stringify({ repo: site.family }))
+  const kidStamp = hash((await Promise.all([...own.map(f => `src/naeun-write/${f}`), 'src/write/github.js', 'scripts/head.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
+  const kidInfo = { repo: site.repo, family: site.family, origin: site.origin, base, home: site.home, style: base + cssFile, script: base + jsFile }
+  await writeFile(join(pen, 'index.html'), (await readFile(at('src/naeun-write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', kidStamp).replace('%%SITE%%', () => JSON.stringify(kidInfo).replaceAll('<', '\\u003c')))
   await writeFile(join(dist, 'version.txt'), process.env.GITHUB_SHA || 'local')
   if (!quiet) console.log(`글방: 글 ${posts.length}개 (${site.boards.map(b => `${b.name} ${of(b.id).length}`).join(', ')}) · 기본 글꼴 ${((await readFile(join(dist, main.file))).length / 1000).toFixed(0)}KB`)
   return { site, posts, dist, base }

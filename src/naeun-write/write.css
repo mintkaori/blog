@@ -1,0 +1,107 @@
+/* 나은이의 글쓰기: 라벤더 종이 위에 크고 둥근 단추. 강조는 노란 별과 빨간 점 하나 */
+:root { color-scheme: light; --ink: #2f2747; --soft: #6c6488; --line: #e6e0f2; --wash: #f4f0fb; --paper: #fffdfb; --lav: #ddd3f3; --blue: #cfe4f6; --butter: #fbe9ab; --rose: #f6cdd6; --mint: #c9ecd9; --star: #f4c54a; --dot: #e0484f; --pen: MintGarden, Pretendard, system-ui, sans-serif }
+* { box-sizing: border-box }
+[hidden] { display: none !important }
+html { background: var(--wash) }
+body { margin: 0; min-height: 100dvh; color: var(--ink); background: radial-gradient(#fff 1.2px, transparent 1.4px) 0 0 / 26px 26px, var(--wash); font: 470 17px/1.6 var(--pen); letter-spacing: -.015em; word-break: keep-all }
+h2, p, ul, ol { margin: 0; padding: 0 } ul { list-style: none }
+a { color: inherit }
+button, input, select, textarea { font: inherit; letter-spacing: inherit; color: inherit }
+button { cursor: pointer; border: 0; background: none; padding: 0 }
+:focus-visible { outline: 3px solid #8f7bd6; outline-offset: 3px; border-radius: 10px }
+.main { min-height: 48px; padding: 0 24px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 760 }
+.main:disabled { background: var(--line); color: var(--soft); cursor: default }
+.quiet { min-height: 48px; padding: 0 14px; border-radius: 16px; color: var(--soft); font-weight: 640 }
+.quiet:hover { background: #fff; color: var(--ink) }
+.tip { font-size: 15px; color: var(--soft) } .tip:empty, .warn:empty { display: none } .warn { color: #b0382f }
+
+.bar { position: sticky; top: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px clamp(16px, 3vw, 36px); background: color-mix(in srgb, var(--wash) 88%, transparent); backdrop-filter: blur(10px) }
+.name { font-size: 22px; font-weight: 820; letter-spacing: -.06em; text-decoration: none; margin-right: auto }
+.eun { position: relative } .eun::before { content: ''; position: absolute; left: 50%; bottom: 78%; width: .72em; aspect-ratio: 66 / 28; margin-left: -.36em; background: url("data:image/svg+xml,%3Csvg xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22 viewBox%3D%220 0 66 28%22%3E%3Cg fill%3D%22none%22 stroke%3D%22%236f4327%22 stroke-width%3D%223.4%22 stroke-linecap%3D%22round%22%3E%3Ccircle cx%3D%2217%22 cy%3D%2215%22 r%3D%2210.5%22 fill%3D%22%23fff8%22%2F%3E%3Ccircle cx%3D%2249%22 cy%3D%2215%22 r%3D%2210.5%22 fill%3D%22%23fff8%22%2F%3E%3Cpath d%3D%22M27.5 13.5Q33 9 38.5 13.5M6.5 12.5L2 9M59.5 12.5L64 9%22%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") center / contain no-repeat }
+#state { flex: 0 1 auto; padding: 0 10px; font-size: 15px; color: var(--soft) } #state.bad { color: #b0382f } #state a { color: #6a4fc2; font-weight: 760 }
+
+main { max-width: 760px; margin: 0 auto; padding: 18px clamp(16px, 4vw, 30px) 140px }
+.start { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0 34px }
+.big { display: grid; align-content: end; min-height: 170px; padding: 22px; border-radius: 28px; text-align: left; box-shadow: 0 5px 0 #2f274712; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1) }
+.big:hover { transform: translateY(-3px) rotate(-.5deg) }
+.big b { font-size: 25px; font-weight: 820; letter-spacing: -.06em } .big span { font-size: 15.5px; color: var(--soft) }
+.big.book { background: var(--butter) } .big.art { background: var(--rose) }
+#home h2 { margin: 26px 0 8px; font-size: 19px; font-weight: 780 }
+.mine button { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; width: 100%; min-height: 54px; padding: 8px 16px; margin-bottom: 6px; border-radius: 16px; background: var(--paper); text-align: left }
+.mine button:hover { background: #fff; box-shadow: 0 3px 0 #2f274710 }
+.mine b { font-weight: 660; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.mine i { font-style: normal; font-size: 13.5px; padding: 3px 10px; border-radius: 99px; background: var(--wash); color: var(--soft); white-space: nowrap }
+.mine i.family { background: var(--lav); color: var(--ink) } .mine i.all { background: var(--mint); color: var(--ink) } .mine i.draft { background: var(--butter); color: var(--ink) }
+.mine .none { padding: 12px 4px; color: var(--soft) }
+
+form { display: flex; flex-direction: column; gap: 12px }
+form :is(input, textarea) { width: 100%; border: 0; border-radius: 16px; background: var(--paper); padding: 12px 16px; resize: none; field-sizing: content }
+form ::placeholder { color: #a39dbb; opacity: 1 }
+#b-title, #a-title { font-size: 24px; font-weight: 800; letter-spacing: -.05em }
+#b-body { min-height: 42vh; line-height: 1.85 }
+.find { display: flex; gap: 8px } .find input { flex: 1 } .find button { padding: 0 20px; border-radius: 16px; background: var(--ink); color: #fff; font-weight: 760 }
+#found { display: grid; gap: 4px; max-height: 50vh; overflow-y: auto } #found button { display: grid; grid-template-columns: 46px 1fr; gap: 0 14px; width: 100%; min-height: 72px; align-items: center; padding: 8px; border-radius: 16px; background: var(--paper); text-align: left } #found img { width: 46px; height: 64px; object-fit: contain } #found b { display: block } #found span { font-size: 15px; color: var(--soft) }
+.pair { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 14px; align-items: start }
+.cover { position: relative; display: grid; place-items: center; width: 118px; height: 160px; border-radius: 10px 16px 16px 10px; background: repeating-linear-gradient(135deg, #fff 0 8px, var(--lav) 8px 16px); overflow: hidden; cursor: pointer; color: var(--soft); font-weight: 680; font-size: 15px }
+.cover input { position: absolute; inset: 0; opacity: 0; cursor: pointer } .cover img { width: 100%; height: 100%; object-fit: cover }
+.facts { display: grid; gap: 8px } #b-book { font-size: 20px; font-weight: 760 }
+.stars { display: flex; gap: 2px } .stars button { width: 46px; height: 46px; font-size: 32px; line-height: 1; color: #d8d1ea } .stars button.on { color: var(--star) }
+.seeds { display: flex; flex-wrap: wrap; gap: 6px } .seeds button { min-height: 40px; padding: 0 14px; border-radius: 99px; background: #fff; font-size: 15px; font-weight: 640; box-shadow: 0 2px 0 #2f274710 } .seeds button:hover { background: var(--butter) }
+
+.drop { position: relative; display: grid; gap: 4px; place-items: center; min-height: 150px; padding: 20px; border: 2.5px dashed #c6bce4; border-radius: 26px; text-align: center; cursor: pointer; background: #fffc }
+.drop input { position: absolute; inset: 0; opacity: 0; cursor: pointer } .drop b { font-size: 21px; font-weight: 800 } .drop span { font-size: 15px; color: var(--soft) }
+#thumbs { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 10px }
+#thumbs li { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: var(--paper) } #thumbs img { width: 100%; height: 100%; object-fit: cover }
+#thumbs button { position: absolute; top: 6px; right: 6px; width: 36px; height: 36px; border-radius: 50%; background: #fffe; font-size: 22px; line-height: 1 }
+#thumbs span { position: absolute; left: 8px; bottom: 8px; padding: 2px 10px; border-radius: 99px; background: var(--star); font-size: 13px; font-weight: 760 }
+.albums { display: flex; flex-wrap: wrap; gap: 6px; align-items: center } .albums button { min-height: 42px; padding: 0 16px; border-radius: 99px; background: #fff; font-weight: 660 } .albums [aria-checked=true] { background: var(--ink); color: #fff } .albums input { width: 9em; min-height: 42px; padding: 0 14px; border-radius: 99px }
+
+.who { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: #fffdfbf2; box-shadow: 0 -4px 18px #2f274714 }
+.who > span { font-weight: 760 }
+.who [data-who] { min-height: 46px; padding: 0 18px; border-radius: 99px; background: var(--wash); font-weight: 700 } .who [aria-pressed=true] { background: var(--ink); color: #fff } .who [data-who]:disabled { opacity: .45; cursor: default }
+.who label { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 15px } .who input { border: 0; background: var(--wash); border-radius: 12px; padding: 8px 10px }
+
+dialog { width: min(540px, 100% - 32px); padding: 30px clamp(22px, 5vw, 40px); border: 0; border-radius: 28px; color: var(--ink) } dialog::backdrop { background: #2f274799 }
+dialog h2 { font-size: 25px; font-weight: 820; letter-spacing: -.05em } dialog form { display: grid; gap: 14px } dialog ol { display: grid; gap: 8px; padding-left: 1.3em } dialog input { width: 100%; min-height: 50px; padding: 0 16px; border: 0; border-radius: 14px; background: var(--wash) }
+dialog .row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6px } .why { display: grid; gap: 8px } .why ul { padding-left: 1.2em; list-style: disc; color: #b0382f } dialog a { color: #6a4fc2; font-weight: 760 }
+
+@media (max-width: 620px) { .start { grid-template-columns: 1fr } .big { min-height: 120px } .pair { grid-template-columns: 96px minmax(0, 1fr) } .cover { width: 96px; height: 132px } #state { order: 9; flex: 1 1 100%; padding: 0 } }
+@media (prefers-reduced-motion: reduce) { .big { transition: none } }
+
+/* 목록에서 바로 지우기 */
+.mine li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 6px; align-items: start; margin-bottom: 6px }
+.mine li > [data-key] { margin-bottom: 0 }
+.x { min-height: 54px; padding: 0 14px; border-radius: 16px; color: var(--soft); font-size: 15px; font-weight: 640; white-space: nowrap }
+.x:hover { background: #fff; color: #b0382f }
+.pick { font-size: 19px; font-weight: 780; overflow-wrap: anywhere }
+
+/* 좋아하는 것: 주소를 붙여 넣어 담는다 */
+.like-add { gap: 8px }
+.like-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
+.seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--paper) }
+.seg button { min-height: 40px; padding: 0 16px; border-radius: 99px; color: var(--soft); font-weight: 680 }
+.seg [aria-pressed=true] { background: var(--ink); color: #fff } .seg button:disabled { opacity: .45; cursor: default }
+.likes { display: grid; gap: 6px; margin-top: 12px }
+.likes li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; align-items: center }
+.likes a { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 8px 14px 8px 8px; border-radius: 18px; background: var(--paper); text-decoration: none }
+.likes a:hover { background: #fff; box-shadow: 0 3px 0 #2f274710 }
+.likes .face { flex: none; width: 48px; height: 48px; border-radius: 50%; object-fit: cover; background: var(--lav) }
+.likes .still { flex: none; width: 80px; height: 45px; border-radius: 10px; object-fit: cover; background: var(--lav) }
+.likes .blank { display: grid; place-items: center; font-weight: 800 }
+.likes b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700 }
+.badge { min-height: 40px; padding: 0 12px; border-radius: 99px; font-size: 13.5px; font-weight: 700; white-space: nowrap }
+.badge.family { background: var(--lav) } .badge.all { background: var(--mint) }
+.likes .x { min-height: 48px }
+.likes .none { padding: 12px 4px; color: var(--soft) }
+
+/* 놀이 상자: 눌러서 넣고 뺀다 */
+#toys-part .tip { margin-bottom: 10px }
+.toys { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 8px }
+.toys button { position: relative; display: grid; justify-items: center; align-content: start; gap: 6px; width: 100%; min-height: 116px; padding: 14px 6px 10px; border-radius: 18px; background: var(--paper); text-align: center; transition: transform .2s cubic-bezier(.2, 1.4, .4, 1) }
+.toys img { width: 52px; height: 52px; border-radius: 14px; filter: grayscale(.85); opacity: .55; transition: filter .25s, opacity .25s }
+.toys span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 13.5px; font-weight: 640; line-height: 1.3; color: var(--soft) }
+.toys [aria-pressed=true] { box-shadow: inset 0 0 0 2.5px var(--ink) } .toys [aria-pressed=true] img { filter: none; opacity: 1 } .toys [aria-pressed=true] span { color: var(--ink) }
+.toys [aria-pressed=true]::after { content: '✓'; position: absolute; top: 7px; right: 8px; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: #fff; font-size: 13px; font-weight: 800; line-height: 24px }
+.toys button:active { transform: scale(.96) }
+@media (max-width: 620px) { .likes a { gap: 10px; padding-right: 10px } .badge { padding: 0 10px } .likes .x { padding: 0 10px } }
+@media (prefers-reduced-motion: reduce) { .toys button, .toys img { transition: none } }

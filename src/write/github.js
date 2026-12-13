@@ -1,9 +1,10 @@
 // 글방 저장소(GitHub)와 이야기한다. 글 하나를 올릴 때 글과 그림을 한 번의 커밋으로 묶는다.
-const WHY = { 401: '열쇠가 맞지 않거나 기간이 지났습니다. 새 열쇠를 넣어 주세요.', 403: '이 열쇠로는 글을 올릴 수 없습니다. 저장소 blog의 Contents 쓰기 권한을 확인해 주세요.', 404: '저장소를 찾지 못했습니다. 열쇠를 만들 때 blog 저장소를 골랐는지 확인해 주세요.' }
+const WHY = { 401: '열쇠가 맞지 않거나 기간이 지났습니다. 새 열쇠를 넣어 주세요.', 403: '이 열쇠로는 글을 올릴 수 없습니다. 저장소의 Contents 쓰기 권한을 확인해 주세요.', 404: '저장소를 찾지 못했습니다. 열쇠를 만들 때 그 저장소를 골랐는지 확인해 주세요.' }
 const base64 = bytes => { let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode(...bytes.subarray(i, i + 0x8000)); return btoa(s) }
 
 export function storage({ repo, key, local }) {
-  const base = local ? '/gh' : `https://api.github.com/repos/${repo}`
+  // local: 이 컴퓨터의 글쓰기 창이 gh로 대신 말한다('/gh' 글방, '/ghf' 가족 저장소)
+  const base = local ? (typeof local === 'string' ? local : '/gh') : `https://api.github.com/repos/${repo}`
   const call = async (path, { method = 'GET', body, raw } = {}) => {
     let r; try {
       r = await fetch(base + path, { method, cache: 'no-store', headers: { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(local ? { 'x-write-key': key } : { Authorization: 'Bearer ' + key }), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) })
