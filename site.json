@@ -2,6 +2,7 @@
   "name": "민트쌤 글방",
   "line": "수업과 일, 만든 것을 되돌아보며 씁니다.",
   "author": "민트쌤",
+  "repo": "mintkaori/blog",
   "origin": "https://mintkaori.github.io",
   "base": "/blog/",
   "home": "https://mintssaem.vercel.app/",

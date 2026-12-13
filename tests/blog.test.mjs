@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict'
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { createHash } from 'node:crypto'
+import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
 import { build, weight } from '../scripts/build.mjs'
 import { render } from '../scripts/markdown.mjs'
-import { check, compose, parse } from '../scripts/posts.mjs'
+import { check, compose, parse } from '../scripts/head.mjs'
 
 test('글머리를 읽고 그대로 다시 쓴다', () => {
   const p = { title: '제목: 콜론이 든 글', date: '2026-12-13', summary: '한 줄', updated: '', body: '본문\n\n둘째 문단' }
@@ -22,11 +23,11 @@ test('스크립트 주소는 링크가 되지 않고 코드는 글자로 남는�
 })
 test('글이 쌓일수록 이름이 굵어진다', () => { const w = [0, 1, 2, 5, 10, 40].map(weight); assert.deepEqual([...w].sort((a, b) => a - b), w); assert.equal(w[0], 0); assert.equal(w.at(-1), 10) })
 test('글 하나로 사이트 전체를 짓는다', async () => {
-  const root = await mkdtemp(join(tmpdir(), 'blog-')), posts = join(root, 'posts'), dist = join(root, 'dist')
-  try {
-    await mkdir(join(posts, 'lesson', '3'), { recursive: true }); await writeFile(join(posts, 'lesson', '3', 'post.md'), compose({ title: '뷁스런 제목 <b>', date: '2026-12-01', summary: '한 줄', body: '처음 쓰는 글자 쀍 하나' }))
-    const r = await build({ posts, dist, quiet: true }); assert.equal(r.posts.length, 1)
-    const home = await readFile(join(dist, 'index.html'), 'utf8'), post = await readFile(join(dist, 'lesson/3/index.html'), 'utf8'), feed = JSON.parse(await readFile(join(dist, 'posts.json'), 'utf8'))
-    assert.match(home, /lesson\/3\//); assert.match(post, /&lt;b&gt;/); assert.match(post, /f\/more-/); assert.doesNotMatch(home + post, /%%|style="|<script>(?!<)/); assert.equal(feed.posts[0].url, '/blog/lesson/3/'); assert.equal(feed.boards[0].count, 1)
-  } finally { await rm(root, { recursive: true, force: true }) }
+  const root = await mkdtemp(join(tmpdir(), 'blog-')), posts = join(root, 'posts'), dist = join(root, 'dist'), source = compose({ title: '뷁스런 제목 <b>', date: '2026-12-01', summary: '한 줄', body: '처음 쓰는 글자 쀍 하나' })
+  await mkdir(join(posts, 'lesson', '3'), { recursive: true }); await writeFile(join(posts, 'lesson', '3', 'post.md'), source)
+  const r = await build({ posts, dist, quiet: true }); assert.equal(r.posts.length, 1)
+  const read = f => readFile(join(dist, f), 'utf8'), home = await read('index.html'), post = await read('lesson/3/index.html'), desk = await read('write/index.html'), feed = JSON.parse(await read('posts.json'))
+  assert.match(home, /lesson\/3\//); assert.match(post, /&lt;b&gt;/); assert.match(post, /f\/more-/); assert.doesNotMatch(home + post + desk, /%%|style="|<script>(?!<)/); assert.equal(feed.posts[0].url, '/blog/lesson/3/'); assert.equal(feed.boards[0].count, 1)
+  // 글쓰기 화면은 GitHub가 붙이는 파일 이름표(sha)로 어느 글인지 알아본다
+  assert.equal(JSON.parse(await read('write/posts.json'))[0].sha, createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0${source}`).digest('hex'))
 })

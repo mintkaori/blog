@@ -17,8 +17,9 @@
       a.addEventListener('pointerenter', e => e.pointerType === 'mouse' && on()); a.addEventListener('pointerleave', e => e.pointerType === 'mouse' && off())
       a.addEventListener('focus', () => a.matches(':focus-visible') && on()); a.addEventListener('blur', off)
     }
-    for (const pair of $$('.pair')) { const r = pair.querySelector('input'); r.addEventListener('input', () => pair.style.setProperty('--at', r.value + '%')) }
   }
+  // 두 그림의 경계. 글쓰기 미리보기에서 나중에 생긴 것에도 듣는다
+  document.addEventListener('input', e => { const pair = e.target.closest?.('.pair'); if (pair) pair.style.setProperty('--at', e.target.value + '%') })
   document.readyState === 'loading' ? addEventListener('DOMContentLoaded', ready) : ready()
 
   // 누른 이름이 다음 쪽의 제목으로, 돌아갈 때는 제목이 그 이름으로 이어진다

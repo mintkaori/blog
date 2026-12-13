@@ -1,0 +1,13 @@
+{
+  "books": [
+    {
+      "id": "b1",
+      "title": "몰입을 설계하는 게임 기획",
+      "author": "쉬웨이훙",
+      "publisher": "제이펍",
+      "line": "게임이 재밌는 이유를 다시 한번 생각하게 만드는 책.",
+      "isbn": "9791124205471",
+      "link": "https://product.kyobobook.co.kr/detail/S000219733070"
+    }
+  ]
+}

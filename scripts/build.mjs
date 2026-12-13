@@ -1,13 +1,14 @@
 // 글방 짓기: posts/의 글을 읽어 dist/에 사이트를 만든다.  node scripts/build.mjs [--drafts]
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
 import { card } from './card.mjs'
 import { esc, plain, render } from './markdown.mjs'
-import { check, readPosts } from './posts.mjs'
+import { check } from './head.mjs'
+import { readPosts } from './posts.mjs'
 import { webFont } from './type.mjs'
 
 const here = fileURLToPath(new URL('..', import.meta.url)), at = (...p) => join(here, ...p)
@@ -44,7 +45,7 @@ function ranges(list) { const n = [...list].map(c => c.codePointAt(0)).sort((a, 
 
 export async function build({ dist = at('dist'), posts: dir = at('posts'), base, quiet } = {}) {
   const site = JSON.parse(await readFile(at('site.json'), 'utf8')); base ??= site.base; const root = site.origin + base
-  await rm(dist, { recursive: true, force: true }); await mkdir(dist, { recursive: true })
+  await mkdir(dist, { recursive: true }) // 덮어쓰기만 하고 지우지 않는다. GitHub에서는 늘 빈 곳에서 시작한다
   const posts = readPosts(dir, site.boards).map(check)
   for (const p of posts) {
     p.path = `${p.board.id}/${p.n}/`; p.url = base + p.path
@@ -149,6 +150,23 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   const rss = s => esc(s).replace(/%%/g, ''), abs = html => html.replace(/(src|href)="\//g, `$1="${site.origin}/`)
   await writeFile(join(dist, 'feed.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${site.name}</title><link>${root}</link><description>${rss(site.line)}</description><language>ko</language><atom:link href="${root}feed.xml" rel="self" type="application/rss+xml"/>${posts.slice(0, 20).map(p => `<item><title>${rss(p.title)}</title><link>${root}${p.path}</link><guid>${root}${p.path}</guid><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate><category>${p.board.name}</category><description>${esc(abs(p.html))}</description></item>`).join('')}</channel></rss>\n`)
   await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.boards.map(b => b.id + '/'), ...posts.map(p => p.path)].map(u => `<url><loc>${root}${u}</loc></url>`).join('')}</urlset>\n`)
+  // ---------- 서재의 책 ----------
+  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }
+  await writeFile(join(dist, 'books.json'), JSON.stringify(books))
+
+  // ---------- 글쓰기 화면: 무엇이든 칠 수 있게 한글 2,350자를 모두 담은 글꼴을 쓴다 ----------
+  const desk = join(dist, 'write'), blob = text => { const b = Buffer.from(text); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex') }
+  await mkdir(desk, { recursive: true })
+  for (const file of ['app.js', 'github.js', 'drafts.js', 'write.css']) await copyFile(at('src/write', file), join(desk, file))
+  await copyFile(at('scripts/head.mjs'), join(desk, 'head.js')); await copyFile(fileURLToPath(import.meta.resolve('marked')), join(desk, 'marked.js'))
+  await writeFile(join(desk, 'markdown.js'), (await readFile(at('scripts/markdown.mjs'), 'utf8')).replace("from 'marked'", "from './marked.js'"))
+  await writeFile(join(desk, 'posts.json'), JSON.stringify(posts.map(p => ({ sha: blob(p.source.replaceAll('\r\n', '\n')), title: p.title, date: p.date, summary: p.summary }))))
+  const ks = new TextDecoder('euc-kr').decode(Uint8Array.from({ length: 25 * 94 * 2 }, (_, i) => i % 2 ? 0xA1 + (i >> 1) % 94 : 0xB0 + Math.floor((i >> 1) / 94))), full = await font(latin + ks + 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ', 'full', dist)
+  await writeFile(join(desk, 'font.css'), `@font-face{font-family:MintGarden;src:url('${base}${full.file}') format('woff2');font-weight:45 930;font-display:swap}\n`)
+  const info = { repo: site.repo, origin: site.origin, base, home: site.home, mail: site.mail, boards: site.boards, style: base + cssFile, script: base + jsFile }
+  const stamp = hash((await Promise.all(['src/write/app.js', 'src/write/github.js', 'src/write/write.css', 'scripts/markdown.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
+  await writeFile(join(desk, 'index.html'), (await readFile(at('src/write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', stamp).replace('%%SITE%%', () => JSON.stringify(info).replaceAll('<', '\\u003c')))
+  await writeFile(join(dist, 'version.txt'), process.env.GITHUB_SHA || 'local')
   if (!quiet) console.log(`글방: 글 ${posts.length}개 (${site.boards.map(b => `${b.name} ${of(b.id).length}`).join(', ')}) · 기본 글꼴 ${((await readFile(join(dist, main.file))).length / 1000).toFixed(0)}KB`)
   return { site, posts, dist, base }
 }

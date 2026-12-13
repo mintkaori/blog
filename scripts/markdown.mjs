@@ -4,7 +4,7 @@ import { Marked } from 'marked'
 
 export const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const plain = html => html.replace(/<[^>]+>/g, '').replace(/&(amp|lt|gt|quot|#39);/g, (_, c) => ({ amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" })[c])
-const num = s => { const n = Number(String(s).replace(/[^\d.-]/g, '')); if (!Number.isFinite(n)) throw new Error(`막대의 값이 숫자가 아닙니다: ${s}`); return n }
+const num = s => { const t = String(s).replace(/[^\d.-]/g, ''), n = Number(t); if (!t || !Number.isFinite(n)) throw new Error(`막대의 값이 숫자가 아닙니다: ${s}`); return n }
 
 // ---------- 코드 색: 설명은 옅게, 글자열은 초록, 뼈대가 되는 말은 굵게 ----------
 const WORDS = 'as async await break case class const continue def default else enum export extends false fn for from function if impl import in let loop match mod move mut new null None of pub return self static struct super switch this throw trait true True type uniform use var void while with yield'.split(' ')
