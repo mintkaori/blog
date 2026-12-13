@@ -1,0 +1,32 @@
+import assert from 'node:assert/strict'
+import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { test } from 'node:test'
+import { build, weight } from '../scripts/build.mjs'
+import { render } from '../scripts/markdown.mjs'
+import { check, compose, parse } from '../scripts/posts.mjs'
+
+test('글머리를 읽고 그대로 다시 쓴다', () => {
+  const p = { title: '제목: 콜론이 든 글', date: '2026-12-13', summary: '한 줄', updated: '', body: '본문\n\n둘째 문단' }
+  assert.deepEqual(parse(compose(p)), p)
+  assert.throws(() => parse('글머리 없는 글')); assert.throws(() => check({ title: '가', date: '12월 13일' })); assert.throws(() => check({ title: '', date: '2026-12-13' }))
+})
+test('막대와 흐름, 비교 묶음을 그린다', () => {
+  const html = render('```막대\n제목: 코드\n단위: 줄\n하나 | 42\n* 둘 | 1040\n```\n\n```흐름\n* 길: 가(설명) > 나\n```')
+  assert.match(html, /1,040줄/); assert.match(html, /class="on"><dt>둘/); assert.match(html, /<strong>가<\/strong><span>설명/)
+  assert.throws(() => render('```막대\n하나 | 많음\n```'), /숫자/); assert.throws(() => render('![그림](없는.png)'), /없는\.png/)
+})
+test('스크립트 주소는 링크가 되지 않고 코드는 글자로 남는다', () => {
+  assert.doesNotMatch(render('[누르기](javascript:alert(1))'), /href/); assert.match(render('```js\nconst a = "<b>"\n```'), /&lt;b&gt;/)
+})
+test('글이 쌓일수록 이름이 굵어진다', () => { const w = [0, 1, 2, 5, 10, 40].map(weight); assert.deepEqual([...w].sort((a, b) => a - b), w); assert.equal(w[0], 0); assert.equal(w.at(-1), 10) })
+test('글 하나로 사이트 전체를 짓는다', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'blog-')), posts = join(root, 'posts'), dist = join(root, 'dist')
+  try {
+    await mkdir(join(posts, 'lesson', '3'), { recursive: true }); await writeFile(join(posts, 'lesson', '3', 'post.md'), compose({ title: '뷁스런 제목 <b>', date: '2026-12-01', summary: '한 줄', body: '처음 쓰는 글자 쀍 하나' }))
+    const r = await build({ posts, dist, quiet: true }); assert.equal(r.posts.length, 1)
+    const home = await readFile(join(dist, 'index.html'), 'utf8'), post = await readFile(join(dist, 'lesson/3/index.html'), 'utf8'), feed = JSON.parse(await readFile(join(dist, 'posts.json'), 'utf8'))
+    assert.match(home, /lesson\/3\//); assert.match(post, /&lt;b&gt;/); assert.match(post, /f\/more-/); assert.doesNotMatch(home + post, /%%|style="|<script>(?!<)/); assert.equal(feed.posts[0].url, '/blog/lesson/3/'); assert.equal(feed.boards[0].count, 1)
+  } finally { await rm(root, { recursive: true, force: true }) }
+})

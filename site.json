@@ -1,0 +1,15 @@
+{
+  "name": "민트쌤 글방",
+  "line": "수업과 일, 만든 것을 되돌아보며 씁니다.",
+  "author": "민트쌤",
+  "origin": "https://mintkaori.github.io",
+  "base": "/blog/",
+  "home": "https://mintssaem.vercel.app/",
+  "mail": "mintring125@gmail.com",
+  "boards": [
+    { "id": "lesson", "name": "수업성찰", "line": "수업을 마치고 되돌아본 것을 적습니다." },
+    { "id": "work", "name": "업무성찰", "line": "학교 일을 덜고 고친 과정을 적습니다." },
+    { "id": "column", "name": "개발 칼럼", "line": "만들면서 알게 된 것을 짧게 정리합니다." },
+    { "id": "devlog", "name": "개발후기", "line": "앱 하나를 끝낼 때마다 뒷이야기를 남깁니다." }
+  ]
+}

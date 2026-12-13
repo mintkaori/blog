@@ -1,0 +1,9 @@
+# 아직 발행하지 않은 글은 이 컴퓨터에만 둔다
+drafts/
+private/
+.env*
+
+node_modules/
+dist/
+.cache/
+*.log
