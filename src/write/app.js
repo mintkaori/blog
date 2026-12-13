@@ -1,6 +1,7 @@
 // 글쓰기 화면: 글과 책을 쓰고, 누르면 GitHub 저장소에 올린다. 쓰는 중인 것은 이 기기에만 있다.
 import { drafts } from './drafts.js'
 import { storage } from './github.js'
+import { loginUrl, signOut, signedIn, via } from './admin.js'
 import { check, compose, parse } from './head.js'
 import { render } from './markdown.js'
 
@@ -8,7 +9,7 @@ const $ = s => document.querySelector(s), site = JSON.parse($('#site').textConte
 const local = location.hostname === '127.0.0.1', shared = location.origin === site.origin, body = document.body
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') }, clock = () => new Date().toLocaleTimeString('ko', { hour: 'numeric', minute: '2-digit' })
 const BOOKS = { id: 'books', name: '서재' }, boards = [...site.boards, BOOKS], STEPS = [1, 2, 3, 4, 6, 9, 12, 16, 21, 28], weight = n => STEPS.filter(s => n >= s).length
-let store, files = [], posts = new Map(), shelf = { books: [] }, mine = new Map(), open = site.boards[0].id, now = null, busy = false
+let server = false, store, files = [], posts = new Map(), shelf = { books: [] }, mine = new Map(), open = site.boards[0].id, now = null, busy = false
 
 // ---------- 알림 ----------
 const say = (text, bad, html) => { const p = $('#state'); p.classList.toggle('bad', !!bad); html ? p.innerHTML = text : p.textContent = text }
@@ -19,9 +20,12 @@ const para = (text, cls) => Object.assign(document.createElement('p'), { textCon
 const KEY = 'mint-write-key'
 const secret = () => local ? location.hash.slice(1) || sessionStorage.getItem(KEY) : localStorage.getItem(KEY)
 async function enter(key, keep) {
-  const s = storage({ repo: site.repo, key, local }); await s.hello(); store = s; if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) localStorage.setItem(KEY, key)
+  const s = storage({ repo: site.repo, key, local: local || (server && via('gh')) }); await s.hello(); store = s; if (server) return admin(); if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) localStorage.setItem(KEY, key)
   $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local; await refresh()
 }
+// 관리자로 로그인했으면 열쇠 단추가 로그아웃이 된다
+async function admin() { const k = $('#key'); k.classList.replace('main', 'quiet'); k.textContent = '로그아웃'; k.onclick = async () => { await signOut(); location.reload() }; await refresh() }
+$('#login').href = loginUrl()
 $('#make').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: '민트쌤 글방', description: '글방에 글 올리기', target_name: site.repo.split('/')[0], expires_in: '365', contents: 'write' })}`
 $('#key').onclick = () => { $('#keys-note').textContent = ''; $('#secret').value = ''; $('#forget').hidden = !localStorage.getItem(KEY); $('#keys').showModal() }
 $('#keys [data-close]').onclick = () => $('#keys').close()
@@ -170,4 +174,5 @@ async function keep(d) { d.at = Date.now(); mine.set(d.id, d); await drafts.save
 // ---------- 시작 ----------
 for (const d of await drafts.all().catch(() => [])) mine.set(d.id, d); list()
 if (shared) { say(`글쓰기는 <a href="${site.home.replace(/\/$/, '')}${site.base}write/">놀이터 주소</a>에서 열어 주세요.`, true, true); $('#key').hidden = true }
-else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say('처음 한 번만 열쇠를 넣으면 돼요.'); $('#key').classList.replace('quiet', 'main') }
+else if (await signedIn()) { server = true; enter('', false).catch(e => say(e.message, true)) }
+else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say(`<a href="${esc(loginUrl())}">관리자로 로그인</a>하거나, 처음 한 번만 열쇠를 넣으면 돼요.`, false, true); $('#key').classList.replace('quiet', 'main') }

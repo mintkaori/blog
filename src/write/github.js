@@ -9,7 +9,9 @@ export function storage({ repo, key, local }) {
     let r; try {
       r = await fetch(base + path, { method, cache: 'no-store', headers: { Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28', ...(local ? { 'x-write-key': key } : { Authorization: 'Bearer ' + key }), ...(body ? { 'Content-Type': 'application/json' } : {}) }, body: body && JSON.stringify(body) })
     } catch { throw new Error('GitHub에 닿지 않습니다. 인터넷 연결을 확인해 주세요.') }
-    if (!r.ok) throw Object.assign(new Error(WHY[r.status] || `GitHub가 요청을 받지 않았습니다(${r.status}).`), { status: r.status })
+    // 관리자 로그인 서버는 GitHub에 닿기 전에 스스로 막으면 그 까닭을 적어 보낸다(x-mint-own)
+    const own = local && !r.ok && r.headers.get('x-mint-own') ? (await r.clone().json().catch(() => null))?.message : null
+    if (!r.ok) throw Object.assign(new Error(own || WHY[r.status] || `GitHub가 요청을 받지 않았습니다(${r.status}).`), { status: r.status })
     return raw ? r : r.json()
   }
   return {

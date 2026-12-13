@@ -159,19 +159,19 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   // ---------- 글쓰기 화면: 무엇이든 칠 수 있게 한글 2,350자를 모두 담은 글꼴을 쓴다 ----------
   const desk = join(dist, 'write'), blob = text => { const b = Buffer.from(text); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex') }
   await mkdir(desk, { recursive: true })
-  for (const file of ['app.js', 'github.js', 'drafts.js', 'write.css']) await copyFile(at('src/write', file), join(desk, file))
+  for (const file of ['app.js', 'github.js', 'admin.js', 'drafts.js', 'write.css']) await copyFile(at('src/write', file), join(desk, file))
   await copyFile(at('scripts/head.mjs'), join(desk, 'head.js')); await copyFile(fileURLToPath(import.meta.resolve('marked')), join(desk, 'marked.js'))
   await writeFile(join(desk, 'markdown.js'), (await readFile(at('scripts/markdown.mjs'), 'utf8')).replace("from 'marked'", "from './marked.js'"))
   await writeFile(join(desk, 'posts.json'), JSON.stringify(posts.map(p => ({ sha: blob(p.source.replaceAll('\r\n', '\n')), title: p.title, date: p.date, summary: p.summary }))))
   await writeFile(join(desk, 'font.css'), `@font-face{font-family:MintGarden;src:url('${base}${full.file}') format('woff2');font-weight:45 930;font-display:swap}\n`)
   const info = { repo: site.repo, origin: site.origin, base, home: site.home, mail: site.mail, boards: site.boards, style: base + cssFile, script: base + jsFile }
-  const stamp = hash((await Promise.all(['src/write/app.js', 'src/write/github.js', 'src/write/write.css', 'scripts/markdown.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
+  const stamp = hash((await Promise.all(['src/write/app.js', 'src/write/github.js', 'src/write/admin.js', 'src/write/write.css', 'scripts/markdown.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
   await writeFile(join(desk, 'index.html'), (await readFile(at('src/write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', stamp).replace('%%SITE%%', () => JSON.stringify(info).replaceAll('<', '\\u003c')))
   // ---------- 나은이의 글쓰기: 글쓰기의 부품을 함께 쓴다 ----------
   const pen = join(dist, 'naeun', 'write'), own = ['app.js', 'write.css', 'likes.js']; await mkdir(pen, { recursive: true })
   for (const file of [...own, 'mark.svg']) await copyFile(at('src/naeun-write', file), join(pen, file))
   await writeFile(join(pen, 'index.json'), JSON.stringify(kid.index)); await writeFile(join(dist, 'naeun', 'family.json'), JSON.stringify({ repo: site.family }))
-  const kidStamp = hash((await Promise.all([...own.map(f => `src/naeun-write/${f}`), 'src/write/github.js', 'scripts/head.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
+  const kidStamp = hash((await Promise.all([...own.map(f => `src/naeun-write/${f}`), 'src/write/github.js', 'src/write/admin.js', 'scripts/head.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
   const kidInfo = { repo: site.repo, family: site.family, origin: site.origin, base, home: site.home, style: base + cssFile, script: base + jsFile }
   await writeFile(join(pen, 'index.html'), (await readFile(at('src/naeun-write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', kidStamp).replace('%%SITE%%', () => JSON.stringify(kidInfo).replaceAll('<', '\\u003c')))
   await writeFile(join(dist, 'version.txt'), process.env.GITHUB_SHA || 'local')

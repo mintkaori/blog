@@ -4,7 +4,7 @@
 
 ## 글 쓰기
 
-글쓰기 화면은 [놀이터 주소의 /blog/write/](https://mintssaem.vercel.app/blog/write/)입니다. 처음 한 번 GitHub 열쇠(이 저장소의 Contents 쓰기 권한)를 넣으면 그 기기에서 글과 책을 쓰고 올릴 수 있습니다. 쓰는 중인 글은 그 기기에만 있고, 올린 글은 이 저장소에 파일로 남습니다. 저장소가 공개이니 올린 글과 사진은 누구나 볼 수 있습니다.
+글쓰기 화면은 [놀이터 주소의 /blog/write/](https://mintssaem.vercel.app/blog/write/)입니다. 놀이터의 [관리자 쪽](https://mintssaem.vercel.app/manage/)에서 로그인했으면 열쇠 없이 바로 쓰고, 놀이터 서버가 대신 올립니다(설정은 놀이터 저장소의 README). 로그인하지 않으면 처음 한 번 GitHub 열쇠(이 저장소의 Contents 쓰기 권한)를 넣어 그 기기에서 글과 책을 쓰고 올릴 수 있습니다. 쓰는 중인 글은 그 기기에만 있고, 올린 글은 이 저장소에 파일로 남습니다. 저장소가 공개이니 올린 글과 사진은 누구나 볼 수 있습니다.
 
 서재에 꽂는 책은 `books.json`에 있습니다.
 

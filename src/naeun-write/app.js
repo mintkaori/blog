@@ -2,6 +2,7 @@
 // 쓰는 중인 것은 이 기기에만 있다. 부품은 어른의 글쓰기와 함께 쓴다.
 import { drafts } from '../../write/drafts.js'
 import { storage } from '../../write/github.js'
+import { loginUrl, signOut, signedIn, via } from '../../write/admin.js'
 import { check, compose, parse } from '../../write/head.js'
 import { apply, clean } from './likes.js'
 
@@ -11,7 +12,7 @@ const local = location.hostname === '127.0.0.1', shared = location.origin === si
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') }
 const nice = d => { const [y, m, n] = String(d).split('-').map(Number); return n ? `${m}월 ${n}일` : '' }
 const ALBUMS = ['그림', '만들기', '사진']
-let pub, fam, famOk = false, items = [], mine = new Map(), now = null, busy = false, likes = { all: { links: [] }, family: { links: [] } }, catalog = null
+let server = false, pub, fam, famOk = false, items = [], mine = new Map(), now = null, busy = false, likes = { all: { links: [] }, family: { links: [] } }, catalog = null
 
 // ---------- 알림 ----------
 const say = (text, bad, html) => { const p = $('#state'); p.classList.toggle('bad', !!bad); html ? p.innerHTML = text : p.textContent = text }
@@ -21,13 +22,15 @@ const ask = (title, yes, inside = []) => new Promise(done => { const d = $('#sur
 // ---------- 열쇠 ----------
 const KEY = 'mint-write-key', secret = () => local ? location.hash.slice(1) || sessionStorage.getItem(KEY) : localStorage.getItem(KEY)
 async function enter(key, keep) {
-  const a = storage({ repo: site.repo, key, local: local && '/gh' }), b = storage({ repo: site.family, key, local: local && '/ghf' })
+  const a = storage({ repo: site.repo, key, local: local ? '/gh' : server && via('gh') }), b = storage({ repo: site.family, key, local: local ? '/ghf' : server && via('ghf') })
   await a.hello(); pub = a; fam = b; famOk = await b.hello().then(() => true, () => false)
   if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) localStorage.setItem(KEY, key)
-  $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local
+  $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : server ? '로그아웃' : '열쇠 있음'; $('#key').disabled = local
+  if (server) $('#key').onclick = async () => { await signOut(); location.reload() }
   if (!famOk) { say('이 열쇠로는 ‘우리 가족만’ 저장소를 열 수 없어요. 열쇠를 만들 때 naeun-family도 골라 주세요.', true); likeWho = 'all' }
   likeButtons(); await refresh()
 }
+$('#login').href = loginUrl()
 $('#make').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: '나은이의 놀이터', description: '나은이의 감상문과 그림 올리기', target_name: site.repo.split('/')[0], expires_in: '365', contents: 'write' })}`
 $('#key').onclick = () => { $('#keys-note').textContent = ''; $('#secret').value = ''; $('#forget').hidden = !localStorage.getItem(KEY); $('#keys').showModal() }
 $('#keys [data-close]').onclick = () => $('#keys').close()
@@ -219,4 +222,5 @@ const queueToys = () => { clearTimeout(toyTimer); say('놀이 상자를 바꾸�
 for (const d of await drafts.all().catch(() => [])) if (/^(naeun-|all\/|family\/)/.test(d.id)) mine.set(d.id, d)
 list()
 if (shared) { say(`글쓰기는 <a href="${site.home}naeun/write/">놀이터 주소</a>에서 열어 주세요.`, true, true); $('#key').hidden = true }
-else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say('처음 한 번만 어른이 열쇠를 넣어 주세요.'); $('#key').classList.replace('quiet', 'main') }
+else if (await signedIn()) { server = true; enter('', false).catch(e => say(e.message, true)) }
+else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say(`<a href="${esc(loginUrl())}">어른이 관리자로 로그인</a>하거나, 처음 한 번만 열쇠를 넣어 주세요.`, false, true); $('#key').classList.replace('quiet', 'main') }
