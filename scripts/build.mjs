@@ -5,6 +5,7 @@ import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
+import { AI_NOTE } from './ai-notice.mjs'
 import { card } from './card.mjs'
 import { esc, plain, render } from './markdown.mjs'
 import { check } from './head.mjs'
@@ -69,6 +70,7 @@ export async function build({ dist = at('dist'), posts: dir = at('posts'), base,
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(line)}">
 <meta name="theme-color" content="#ffffff">
+<meta name="robots" content="noai, noimageai">
 <link rel="canonical" href="${root}${path}">
 <meta property="og:type" content="${kind === 'post' ? 'article' : 'website'}">
 <meta property="og:locale" content="ko_KR">
@@ -93,6 +95,7 @@ ${top(now)}
 ${body}
 </main>
 ${foot}
+${AI_NOTE}
 </body>
 </html>
 `
