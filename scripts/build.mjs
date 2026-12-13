@@ -129,7 +129,8 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   // ---------- 글꼴: 모든 쪽에서 쓰는 묶음 하나 + 글마다 모자란 글자만 ----------
   const common = (await readFile(at('font/common.txt'), 'utf8')).trim(), latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '–—·…‘’“”×→−±≤≥°%'
   const shell = [...pages].filter(([k]) => !posts.some(p => k === p.path + 'index.html')).map(([, v]) => v).join('')
-  const core = new Set([...latin, ...common, ...(shell.match(KO) || []), ...(posts.map(p => p.title).join('').match(KO) || [])]), main = await font([...core].join(''), 'base', dist)
+  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }
+  const core = new Set([...latin, ...common, ...(shell.match(KO) || []), ...(JSON.stringify(books).match(KO) || []), ...(posts.map(p => p.title).join('').match(KO) || [])]), main = await font([...core].join(''), 'base', dist)
   for (const p of posts) {
     const lack = [...new Set(pages.get(p.path + 'index.html').match(KO) || [])].filter(c => !core.has(c)); let link = ''
     if (lack.length) { const f = await font(lack.join(''), 'more', dist), css = `@font-face{font-family:MintGarden;src:url('${base}${f.file}') format('woff2');font-weight:45 930;font-display:swap;unicode-range:${f.range}}`, file = `f/more-${hash(css)}.css`; await writeFile(join(dist, file), css); link = `\n<link rel="stylesheet" href="${base}${file}">` }
@@ -146,12 +147,11 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   const cards = at('.cache', 'cards'); await mkdir(cards, { recursive: true })
   const draw = async (title, small, out) => { const keep = join(cards, hash(title + small + 'v1') + '.png'); if (!existsSync(keep)) await writeFile(keep, await card(title, small)); await copyFile(keep, join(dist, out)) }
   await draw(site.name, site.line, 'card.png'); for (const p of posts) await draw(p.title, p.board.name, p.path + 'card.png')
-  await writeFile(join(dist, 'posts.json'), JSON.stringify({ name: site.name, boards: site.boards.map(b => ({ id: b.id, name: b.name, line: b.line, url: `${base}${b.id}/`, count: of(b.id).length })), posts: posts.slice(0, 40).map(p => ({ board: p.board.id, title: p.title, summary: p.summary, date: p.date, url: p.url })) }))
+  await writeFile(join(dist, 'posts.json'), JSON.stringify({ name: site.name, font: { src: base + main.file, range: main.range }, boards: site.boards.map(b => ({ id: b.id, name: b.name, line: b.line, url: `${base}${b.id}/`, count: of(b.id).length })), posts: posts.slice(0, 40).map(p => ({ board: p.board.id, title: p.title, summary: p.summary, date: p.date, url: p.url })) }))
   const rss = s => esc(s).replace(/%%/g, ''), abs = html => html.replace(/(src|href)="\//g, `$1="${site.origin}/`)
   await writeFile(join(dist, 'feed.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${site.name}</title><link>${root}</link><description>${rss(site.line)}</description><language>ko</language><atom:link href="${root}feed.xml" rel="self" type="application/rss+xml"/>${posts.slice(0, 20).map(p => `<item><title>${rss(p.title)}</title><link>${root}${p.path}</link><guid>${root}${p.path}</guid><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate><category>${p.board.name}</category><description>${esc(abs(p.html))}</description></item>`).join('')}</channel></rss>\n`)
   await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.boards.map(b => b.id + '/'), ...posts.map(p => p.path)].map(u => `<url><loc>${root}${u}</loc></url>`).join('')}</urlset>\n`)
   // ---------- 서재의 책 ----------
-  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }
   await writeFile(join(dist, 'books.json'), JSON.stringify(books))
 
   // ---------- 글쓰기 화면: 무엇이든 칠 수 있게 한글 2,350자를 모두 담은 글꼴을 쓴다 ----------
