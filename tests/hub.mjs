@@ -11,12 +11,12 @@ import { build } from '../scripts/build.mjs'
 const here = fileURLToPath(new URL('..', import.meta.url)), sha = (type, b) => createHash('sha1').update(`${type} ${b.length}\0`).update(b).digest('hex')
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.woff2': 'font/woff2', '.txt': 'text/plain; charset=utf-8', '.xml': 'application/xml' }
 
-export async function world({ key = 'github_pat_TEST', delay = 900, extra = {} } = {}) {
+export async function world({ key = 'github_pat_TEST', delay = 900, extra = {}, skip = [] } = {}) {
   const blobs = new Map(), commits = new Map(), trees = new Map(), root = await mkdtemp(join(tmpdir(), 'pen-')); let head, dist, serial = 0, queue = Promise.resolve()
   const put = b => { const s = sha('blob', b); blobs.set(s, b); return s }
   const walk = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)])
   const commit = (tree, message) => { const t = sha('tree', Buffer.from(JSON.stringify([...tree]))), c = sha('commit', Buffer.from(t + message + serial++)); trees.set(t, tree); commits.set(c, { tree: t, parent: head, message }); head = c; return c }
-  const first = new Map(); for (const dir of ['posts', 'rooms', 'naeun']) if (existsSync(join(here, dir))) for (const f of walk(join(here, dir))) first.set(relative(here, f).replaceAll('\\', '/'), put(readFileSync(f)))
+  const first = new Map(); for (const dir of ['posts', 'rooms', 'naeun'].filter(d => !skip.includes(d))) if (existsSync(join(here, dir))) for (const f of walk(join(here, dir))) first.set(relative(here, f).replaceAll('\\', '/'), put(readFileSync(f)))
   for (const f of ['books.json', 'site.json']) first.set(f, put(readFileSync(join(here, f)))); for (const [f, text] of Object.entries(extra)) first.set(f, put(Buffer.from(text)))
   const files = (at = head) => trees.get(commits.get(at).tree)
   /** 지금 커밋으로 글방을 새로 짓는다 */

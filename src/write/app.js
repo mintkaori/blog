@@ -12,6 +12,8 @@ const $ = s => document.querySelector(s), site = JSON.parse($('#site').textConte
 const local = location.hostname === '127.0.0.1', shared = location.origin === site.origin, body = document.body
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') }, clock = () => new Date().toLocaleTimeString('ko', { hour: 'numeric', minute: '2-digit' })
 const BOOKS = { id: 'books', name: '서재' }, boards = [...site.boards, BOOKS], STEPS = [1, 2, 3, 4, 6, 9, 12, 16, 21, 28], weight = n => STEPS.filter(s => n >= s).length
+// 놀이터에서 등록하러 왔으면(?back=), 등록한 뒤 있던 자리로 돌아간다
+const back = (b => b && /^\/(?!\/)/.test(b) ? b : '')(new URLSearchParams(location.search).get('back')), home = () => { if (back) location.href = back }
 let server = false, store, files = [], posts = new Map(), shelf = { books: [] }, mine = new Map(), open = site.boards[0].id, now = null, busy = false
 
 // ---------- 알림 ----------
@@ -30,7 +32,7 @@ async function enter(key, keep) {
 async function admin() { const k = $('#key'); k.classList.replace('main', 'quiet'); k.textContent = '로그아웃'; k.onclick = async () => { await signOut(); location.reload() }; await refresh(); offer() }
 /** 열쇠가 있어도 나은이의 가족 기기일 수 있다. 글방과 놀이터에 고치기 단추를 보일지 처음 한 번만 묻는다 */
 function offer() { $('#offer').hidden = local || owner() !== null }
-for (const b of document.querySelectorAll('#offer button')) b.onclick = () => { own(b.value === 'yes'); offer(); say(b.value === 'yes' ? '이제 글방 화면에서도 새 글·고치기·지우기를 할 수 있어요.' : '') }
+for (const b of document.querySelectorAll('#offer button')) b.onclick = () => { own(b.value === 'yes'); offer(); if (b.value === 'yes' && back) return home(); say(b.value === 'yes' ? '이제 글방 화면에서도 새 글·고치기·지우기를 할 수 있어요.' : '') }
 $('#owner').onchange = e => { own(e.target.checked); offer() }
 $('#login').href = loginUrl()
 $('#make').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: '민트쌤 글방', description: '글방에 글 올리기', target_name: site.repo.split('/')[0], expires_in: '365', contents: 'write' })}`
@@ -39,7 +41,7 @@ $('#keys [data-close]').onclick = () => $('#keys').close()
 $('#forget').onclick = () => { unregister(); location.reload() }
 $('#recall button').onclick = async () => { const key = await recall(); if (!key) return $('#secret').focus(); $('#secret').value = key; $('#keep').click() }
 $('#keys form').onsubmit = e => { if (e.submitter === $('#keep') || !e.submitter) { e.preventDefault(); $('#keep').onclick() } }
-$('#keep').onclick = async () => { const key = $('#secret').value.trim(); if (!key) return; $('#keep').disabled = true; $('#keys-note').textContent = ''; try { await enter(key, true); $('#secret').value = ''; $('#keys').close() } catch (e) { $('#keys-note').textContent = e.message } finally { $('#keep').disabled = false } }
+$('#keep').onclick = async () => { const key = $('#secret').value.trim(); if (!key) return; $('#keep').disabled = true; $('#keys-note').textContent = ''; try { await enter(key, true); $('#secret').value = ''; $('#keys').close(); home() } catch (e) { $('#keys-note').textContent = e.message } finally { $('#keep').disabled = false } }
 
 // ---------- 저장소의 글과 책 ----------
 async function refresh() {
@@ -77,6 +79,7 @@ async function dig(key) {
 /** 주소 끝의 #new/게시판, #게시판/번호로 바로 연다. 글방 화면의 단추가 이렇게 부른다 */
 async function jump() {
   const to = local ? '' : decodeURIComponent(location.hash.slice(1)), [a, b] = to.split('/'); if (!to) return
+  if (a === 'register') return store && owner() ? home() : $('#key').click()
   if (a === 'new') return boards.some(x => x.id === b) && start(b); if (!boards.some(x => x.id === a) || now?.id === to) return
   if (!b) { open = a; return list() } if (mine.has(to) || posts.has(to) || (a === 'books' && shelf.books.some(x => x.id === b))) { open = a; return load(to) }
   if (b.startsWith('new-')) return start(a); if (store) say('그 글이 없어요. 이미 지운 글일 수 있어요.', true)

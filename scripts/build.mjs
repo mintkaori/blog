@@ -173,6 +173,7 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   await writeFile(join(desk, 'head.js'), linked(await readFile(at('scripts/head.mjs'), 'utf8'))); await writeFile(join(desk, 'marked.js'), marked)
   await writeFile(join(desk, 'markdown.js'), linked((await readFile(at('scripts/markdown.mjs'), 'utf8')).replace("from 'marked'", "from './marked.js'")))
   await writeFile(join(desk, 'posts.json'), JSON.stringify(posts.map(p => ({ sha: blob(p.source.replaceAll('\r\n', '\n')), title: p.title, date: p.date, summary: p.summary }))))
+  await writeFile(join(desk, 'info.json'), JSON.stringify({ repo: site.repo })) // 놀이터의 고치기가 저장소 이름을 여기서 읽는다
   await writeFile(join(desk, 'font.css'), `@font-face{font-family:MintGarden;src:url('${base}${full.file}') format('woff2');font-weight:45 930;font-display:swap}\n`)
   const info = { repo: site.repo, origin: site.origin, base, home: site.home, mail: site.mail, boards: site.boards, style: base + cssFile, script: base + jsFile }
   await writeFile(join(desk, 'index.html'), (await readFile(at('src/write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', deskStamp).replace('%%SITE%%', () => JSON.stringify(info).replaceAll('<', '\\u003c')))

@@ -17,7 +17,7 @@ import { check, compose, parse } from './head.mjs'
 import { readPosts } from './posts.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url)), at = (...p) => join(root, ...p), site = JSON.parse(readFileSync(at('site.json'), 'utf8'))
-const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 27 }).trim(), stop = message => { console.error(message); process.exit(1) }
+const git = (...args) => execFileSync('git', ['-C', root, ...args], { encoding: 'utf8', maxBuffer: 1 << 27 }).trimEnd(), stop = message => { console.error(message); process.exit(1) }
 const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Seoul' }).format(new Date()), PARTS = ['posts', 'books.json', 'rooms', 'naeun']
 const boardOf = id => site.boards.find(b => b.id === id || b.name === id) || stop(`게시판은 ${site.boards.map(b => `${b.id}(${b.name})`).join(', ')} 가운데 하나예요.`)
 const find = key => { const [b, n] = String(key).split('/'), board = boardOf(b), dir = at('posts', board.id, n || ''); if (!/^\d+$/.test(n || '') || !existsSync(join(dir, 'post.md'))) stop(`${key} 글이 없어요. 번호는 목록에서 확인해 주세요.`); return { board, n: +n, dir, file: join(dir, 'post.md') } }

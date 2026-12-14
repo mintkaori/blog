@@ -16,7 +16,7 @@ export async function rooms({ dir, dist, base }) {
   }
   for (const kind of ['icons', 'scenes']) if (existsSync(join(dir, kind))) { await mkdir(join(dist, 'rooms', kind), { recursive: true }); for (const f of await readdir(join(dir, kind))) if (/^[\w.-]+\.webp$/.test(f)) await copyFile(join(dir, kind, f), join(dist, 'rooms', kind, f)) }
   // 이 저장소에 그림이 있는 앱에는 그 주소를 적어 준다. 나머지는 놀이터가 배포할 때 만든 그림을 쓴다
-  for (const app of all.apps?.apps || []) for (const [from, to] of [['icon', 'iconUrl'], ['scene', 'sceneUrl']]) if (app[from] && existsSync(join(dir, app[from]))) app[to] = `${base}rooms/${app[from]}`
+  for (const app of all.apps?.apps || []) for (const [from, to] of [['icon', 'iconUrl'], ['scene', 'sceneUrl']]) { const f = app[from]?.replace(/\.\w+$/, '.webp'); if (f && existsSync(join(dir, f))) app[to] = `${base}rooms/${f}` }
   const text = JSON.stringify(all); if (Object.keys(all).length) await writeFile(join(dist, 'rooms.json'), text)
   return { stamps, text }
 }
