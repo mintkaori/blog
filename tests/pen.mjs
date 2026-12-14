@@ -20,7 +20,12 @@ const photo = { name: '눈사람.jpg', mimeType: 'image/jpeg', buffer: await sha
 
 try {
   // ---------- 손님: 단추도, 단추 파일도 받지 않는다 ----------
-  const guest = await device(), asked = []; guest.on('request', r => asked.push(r.url())); for (const p of ['', 'column/', 'column/1/']) { await guest.goto(B + p); await guest.waitForLoadState('networkidle') }
+  const guest = await device(), asked = []; guest.on('request', r => asked.push(r.url()))
+  for (const p of ['', 'column/', 'column/1/']) {
+    await guest.goto(B + p); await guest.waitForLoadState('networkidle')
+    assert.equal(await guest.locator('a[href="/blog/write/"], [data-empty]:visible').count(), 0)
+    if (!p) assert(await guest.locator('.boards li:visible .latest strong').count() > 0)
+  }
   assert.equal(await guest.locator('.pens, .pen-new, .pen-desk, .pen-live').count(), 0); assert(!asked.some(u => /pen\.|api\.github/.test(u)), '손님은 더 받는 것이 없다'); await guest.context().close()
 
   // ---------- 나은이의 가족 기기(열쇠는 있지만 민트쌤 기기가 아니다): 단추가 없고, 글쓰기에서 한 번만 묻는다 ----------
@@ -34,7 +39,7 @@ try {
     await page.goto(B + 'write/'); await page.waitForSelector('#key:has-text("이 기기 등록")'); await page.click('#key'); await page.waitForSelector('#keys[open]'); assert.match(await page.locator('#make').getAttribute('href'), /^https:\/\/github\.com\/settings\/personal-access-tokens\/new\?.*contents=write/); assert(await page.locator('#admin-way').isHidden(), '설정하지 않은 관리자 로그인은 보이지 않는다'); await shot(page, tag + 'register')
     await page.fill('#secret', 'github_pat_WRONG'); await page.click('#keep'); await page.waitForFunction(() => document.querySelector('#keys-note').textContent.includes('열쇠가 맞지')); await page.fill('#secret', hub.key); await page.click('#keep'); await page.waitForSelector('#keys:not([open])', { state: 'attached' }); await page.waitForFunction(() => localStorage.getItem('mint-owner') === '1')
     // ---------- 첫 화면과 게시판의 단추 ----------
-    await page.goto(B); await page.waitForSelector('.boards .pen-new'); assert.equal(await page.locator('.boards .pen-new').count(), 4); await fits(page); await big(page, '.pen-new, .pen-desk'); await shot(page, tag + 'front')
+    await page.goto(B); await page.waitForSelector('.boards .pen-new'); assert.equal(await page.locator('.boards .pen-new:visible').count(), 4); await fits(page); await big(page, '.pen-new, .pen-desk'); await shot(page, tag + 'front')
     await page.goto(B + 'lesson/'); await page.waitForSelector('.pen-row .pen-new'); await shot(page, tag + 'board-empty'); await page.click('.pen-row .pen-new'); await page.waitForSelector('body.editing #post:not([hidden])'); assert.equal(await page.evaluate(() => document.activeElement.id), 'title', '제목부터 쓴다')
     // ---------- 쓰기: 제목, 한 줄, 본문, 사진 ----------
     await page.fill('#title', words); await page.fill('#summary', '한 줄 소개'); await page.fill('#body', '첫 문단입니다.'); await page.setInputFiles('#file', photo); await page.waitForFunction(() => document.querySelector('#body').value.includes('![')); await page.waitForTimeout(700); await fits(page); await shot(page, tag + 'editor')

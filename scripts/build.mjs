@@ -60,8 +60,10 @@ export async function build({ dist = at('dist'), posts: dir = at('posts'), rooms
   // ---------- 공통 조각 ----------
   const sprout = `${base}sprout.svg`
   const name = `<a class="name" href="${base}" data-dot>민트<span class="ssaem">쌤</span> 글방<i class="dot" aria-hidden="true"></i></a>`
-  const top = now => `<header class="top">${name}${now === null ? '' : `<nav aria-label="게시판">${site.boards.map(b => `<a href="${base}${b.id}/"${b.id === now ? ' aria-current="page"' : ''}>${b.name}</a>`).join('')}</nav>`}<a class="out" href="${site.home}">놀이터</a></header>`
-  const foot = `<footer class="foot"><p>생각을 나누고 싶다면 <a href="mailto:${site.mail}">${site.mail}</a></p><p><a href="${base}feed.xml">새 글 받아 보기(RSS)</a><a href="${base}OFL.txt">글꼴 Pretendard(OFL)</a><a href="${base}write/" rel="nofollow">글쓰기</a></p></footer>`
+  // 빈 갈래의 주소와 글쓰기 경로는 유지한다. 주인 기기에서만 pen.js가 모두 펼친다.
+  const vacant = b => of(b.id).length ? '' : ' hidden data-empty'
+  const top = now => `<header class="top">${name}${now === null ? '' : `<nav aria-label="게시판">${site.boards.map(b => `<a href="${base}${b.id}/"${vacant(b)}${b.id === now ? ' aria-current="page"' : ''}>${b.name}</a>`).join('')}</nav>`}<a class="out" href="${site.home}">놀이터</a></header>`
+  const foot = `<footer class="foot"><p>생각을 나누고 싶다면 <a href="mailto:${site.mail}">${site.mail}</a></p><p><a href="${base}feed.xml">새 글 받아 보기(RSS)</a><a href="${base}OFL.txt">글꼴 Pretendard(OFL)</a></p></footer>`
   const page = ({ title, line, path, body, kind = 'page', now, extra = '', more = '' }) => `<!doctype html>
 <html lang="ko">
 <head>
@@ -102,9 +104,9 @@ ${AI_NOTE}
 `
   const pages = new Map()
 
-  // ---------- 첫 화면: 게시판 이름 네 개 ----------
+  // ---------- 첫 화면: 글이 있는 게시판 ----------
   pages.set('index.html', page({ title: site.name, line: site.line, path: '', kind: 'front', now: null, body: `<h1 class="sr-only">${site.name}</h1>
-<ul class="boards">${site.boards.map(b => { const list = of(b.id), last = list[0]; return `<li><a class="big w${weight(list.length)}" href="${base}${b.id}/" data-dot>${b.name}<i class="dot" aria-hidden="true"></i></a>${last ? `<a class="latest" href="${last.url}"><strong>${esc(last.title)}</strong> <time datetime="${last.date}">${short(last.date)}</time></a>` : '<p class="latest none">아직 글이 없습니다</p>'}</li>` }).join('')}</ul>` }))
+${posts.length ? '' : '<p class="no-posts">첫 글을 준비하고 있습니다.</p>'}<ul class="boards">${site.boards.map(b => { const list = of(b.id), last = list[0]; return `<li${vacant(b)}><a class="big w${weight(list.length)}" href="${base}${b.id}/" data-dot>${b.name}<i class="dot" aria-hidden="true"></i></a>${last ? `<a class="latest" href="${last.url}"><strong>${esc(last.title)}</strong> <time datetime="${last.date}">${short(last.date)}</time></a>` : '<p class="latest none">아직 글이 없습니다</p>'}</li>` }).join('')}</ul>` }))
 
   // ---------- 게시판 ----------
   for (const b of site.boards) {

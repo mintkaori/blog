@@ -50,6 +50,8 @@ document.head.append(el('link', { rel: 'stylesheet', href: desk + 'pen.css' + ne
 const fresh = id => el('a', { className: 'pen-new', href: `${desk}#new/${id}`, textContent: '새 글' })
 const tools = (key, title, after) => el('p', { className: 'pens' }, el('a', { href: `${desk}#${key}`, textContent: '고치기' }), button('지우기', () => away(key, title, after)))
 
+$('.no-posts')?.remove()
+for (const board of $$('[data-empty]')) board.hidden = false
 $('.top .out')?.before(el('a', { className: 'pen-desk', href: desk, textContent: '글쓰기' }))
 for (const li of $$('.boards li')) li.append(fresh(new URL($('a.big', li).href).pathname.slice(base.length, -1)))
 if (board) {

@@ -28,6 +28,10 @@ test('글 하나로 사이트 전체를 짓는다', async () => {
   const r = await build({ posts, dist, quiet: true }); assert.equal(r.posts.length, 1)
   const read = f => readFile(join(dist, f), 'utf8'), home = await read('index.html'), post = await read('lesson/3/index.html'), desk = await read('write/index.html'), feed = JSON.parse(await read('posts.json'))
   assert.match(home, /lesson\/3\//); assert.match(post, /&lt;b&gt;/); assert.match(post, /f\/more-/); assert.doesNotMatch(home + post + desk, /%%|style="|<script>(?!<)/); assert.equal(feed.posts[0].url, '/blog/lesson/3/'); assert.equal(feed.boards[0].count, 1)
+  assert.doesNotMatch(home + post, />글쓰기<\/a>/)
+  assert.equal(home.match(/<li hidden data-empty>/g)?.length, 3)
+  assert.equal(post.match(/hidden data-empty/g)?.length, 3)
+  assert.match(await read('work/index.html'), /아직 글이 없습니다/)
   // 글쓰기 화면은 GitHub가 붙이는 파일 이름표(sha)로 어느 글인지 알아본다
   assert.equal(JSON.parse(await read('write/posts.json'))[0].sha, createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0${source}`).digest('hex'))
 })

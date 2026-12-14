@@ -48,6 +48,8 @@ img, video { display: block; max-width: 100%; height: auto }
 .w0 { font-weight: 210 } .w1 { font-weight: 330 } .w2 { font-weight: 390 } .w3 { font-weight: 440 } .w4 { font-weight: 490 } .w5 { font-weight: 550 } .w6 { font-weight: 610 } .w7 { font-weight: 670 } .w8 { font-weight: 730 } .w9 { font-weight: 790 } .w10 { font-weight: 850 }
 
 /* 첫 화면 */
+[data-empty][hidden] { display: none !important }
+.no-posts { margin-block: auto; color: var(--soft) }
 .front main { display: flex; padding: 2svh var(--side) }
 .boards { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly }
 .boards li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30vw); align-items: baseline; gap: 4vw }
