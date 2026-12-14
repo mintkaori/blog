@@ -1,0 +1,17 @@
+/* 민트쌤 기기에서만 받는다(pen.js): 새 글·고치기·지우기 단추, 묻는 창, 아래쪽 알림 */
+.pens, .pen-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px }
+.pens :is(a, button), .pen-row a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 0; border-radius: 12px; background: var(--wash); color: var(--ink); font: inherit; font-size: 15.5px; font-weight: 660; letter-spacing: -.02em; cursor: pointer }
+.pens :is(a, button):hover, .pen-row a:hover { background: var(--line) }
+.pens button:hover { color: #a8321a }
+a.pen-new { background: var(--mint); color: #fff } a.pen-new:hover { background: var(--ink) }
+.pen-desk { margin-left: auto; font-size: 16px; font-weight: 720; color: var(--mint) } .pen-desk + .out { margin-left: 0 }
+/* 목록: 제목의 누름 자리가 글 한 편을 다 덮고 있어, 단추를 그 위로 올린다 */
+.list .pens { position: relative; z-index: 1; grid-column: 1 / -1; margin-top: 2px }
+.post .pens { margin-top: 18px } .pen-row { margin-top: 26px }
+.boards li { position: relative } .boards .pen-new { position: absolute; right: 0; bottom: .9em; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15.5px; font-weight: 700 }
+.pen-live { position: fixed; z-index: 8; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 12px 20px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 15.5px; line-height: 1.5; box-shadow: 0 10px 30px -12px #14323b80 }
+.pen-live[hidden] { display: none } .pen-live :is(a, button) { flex: none; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #ffffff26; color: #fff; font: inherit; font-weight: 720; cursor: pointer } .pen-live a { display: inline-flex; align-items: center }
+.pen-ask { width: min(460px, 100% - 32px); padding: 30px clamp(22px, 5vw, 36px); border: 0; border-radius: 22px; color: var(--ink) } .pen-ask::backdrop { background: #14323b99 }
+.pen-ask form { display: grid; gap: 14px } .pen-ask h2 { font-size: 24px; font-weight: 780; line-height: 1.3; letter-spacing: -.05em; text-wrap: balance } .pen-ask p { color: var(--soft) }
+.pen-ask .row { display: flex; justify-content: flex-end; gap: 6px; margin-top: 6px } .pen-ask button { min-height: 46px; padding: 0 20px; border: 0; border-radius: 12px; background: none; color: var(--soft); font: inherit; font-weight: 680; cursor: pointer } .pen-ask .yes { background: #a8321a; color: #fff }
+@media (max-width: 760px) { .pen-live { width: calc(100vw - 28px); justify-content: space-between } .boards .pen-new { bottom: auto; top: 4px } }

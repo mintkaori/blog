@@ -25,8 +25,13 @@
   // 누른 이름이 다음 쪽의 제목으로, 돌아갈 때는 제목이 그 이름으로 이어진다
   const link = url => url && $$('a[data-dot]').find(a => path(a.href) === path(url))
   const tie = (a, on) => { const h = document.querySelector('h1.here, h1.was'); if (h) { h.classList.toggle('here', !on); h.classList.toggle('was', on) } $$('.here').forEach(e => e !== h && e.classList.toggle('here', !on)); a.classList.toggle('here', on); a.style.viewTransitionName = on ? 'title' : '' }
-  addEventListener('pageswap', e => { if (!e.viewTransition) return; const a = link(e.activation?.entry?.url); if (a && !a.matches('.name')) { $$('.here').forEach(h => h.classList.remove('here')); a.classList.add('here'); a.style.viewTransitionName = 'title' } })
-  addEventListener('pagereveal', async e => { if (!e.viewTransition) return; const a = link(window.navigation?.activation?.from?.url); if (!a || a.matches('.name')) return; tie(a, true); await e.viewTransition.finished.catch(() => 0); tie(a, false); rest = now = document.querySelector('.here') || document.querySelector('.name'); now.classList.add('here') })
+  // 이어지는 전환이 도중에 그만두어도(글쓰기처럼 전환이 없는 쪽으로 갈 때) 조용히 넘어간다
+  const hush = v => { for (const p of [v.ready, v.updateCallbackDone, v.finished]) p?.catch?.(() => 0) }
+  addEventListener('pageswap', e => { if (!e.viewTransition) return; hush(e.viewTransition); const a = link(e.activation?.entry?.url); if (a && !a.matches('.name')) { $$('.here').forEach(h => h.classList.remove('here')); a.classList.add('here'); a.style.viewTransitionName = 'title' } })
+  addEventListener('pagereveal', async e => { if (!e.viewTransition) return; hush(e.viewTransition); const a = link(window.navigation?.activation?.from?.url); if (!a || a.matches('.name')) return; tie(a, true); await e.viewTransition.finished.catch(() => 0); tie(a, false); rest = now = document.querySelector('.here') || document.querySelector('.name'); now.classList.add('here') })
   // 되돌아온 쪽(bfcache)은 처음 모습으로
+  // 민트쌤 기기(글쓰기에서 등록한 기기)에서는 이 자리에서 쓰고 고친다. 손님은 아무것도 더 받지 않는다
+  const { pen } = document.currentScript?.dataset || {}
+  try { if (pen && localStorage.getItem('mint-owner') === '1') import(pen).catch(() => 0) } catch {}
   addEventListener('pageshow', e => { if (!e.persisted || !rest) return; $$('.here').forEach(h => h.classList.remove('here')); $$('a[data-dot]').forEach(a => { a.style.viewTransitionName = '' }); rest.classList.add('here'); now = rest })
 })()

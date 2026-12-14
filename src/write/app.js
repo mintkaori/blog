@@ -1,9 +1,12 @@
 // 글쓰기 화면: 글과 책을 쓰고, 누르면 GitHub 저장소에 올린다. 쓰는 중인 것은 이 기기에만 있다.
 import { drafts } from './drafts.js'
 import { storage } from './github.js'
-import { loginUrl, signOut, signedIn, via } from './admin.js'
+import { admin as session, loginUrl, signOut, via } from './admin.js'
 import { check, compose, parse } from './head.js'
+import { KEY, forget as unregister, keep as entrust, own, owner, recall, secret as saved, vault } from './key.js'
+import { remember, settle, until } from './live.js'
 import { render } from './markdown.js'
+import { drop, folder, gone, remove, restore } from './posts.js'
 
 const $ = s => document.querySelector(s), site = JSON.parse($('#site').textContent), esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
 const local = location.hostname === '127.0.0.1', shared = location.origin === site.origin, body = document.body
@@ -13,23 +16,29 @@ let server = false, store, files = [], posts = new Map(), shelf = { books: [] },
 
 // ---------- 알림 ----------
 const say = (text, bad, html) => { const p = $('#state'); p.classList.toggle('bad', !!bad); html ? p.innerHTML = text : p.textContent = text }
+const also = (text, act) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = text; b.onclick = act; $('#state').append(' ', b) }
 const ask = (title, yes, inside = []) => new Promise(done => { const d = $('#sure'); d.querySelector('h2').textContent = title; d.querySelector('[value=yes]').textContent = yes; d.querySelector('.why').replaceChildren(...inside); d.returnValue = ''; d.showModal(); d.onclose = () => done(d.returnValue === 'yes') })
 const para = (text, cls) => Object.assign(document.createElement('p'), { textContent: text, className: cls || '' })
 
 // ---------- 열쇠 ----------
-const KEY = 'mint-write-key'
-const secret = () => local ? location.hash.slice(1) || sessionStorage.getItem(KEY) : localStorage.getItem(KEY)
+const secret = () => local ? location.hash.slice(1) || sessionStorage.getItem(KEY) : saved()
 async function enter(key, keep) {
-  const s = storage({ repo: site.repo, key, local: local || (server && via('gh')) }); await s.hello(); store = s; if (server) return admin(); if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) localStorage.setItem(KEY, key)
-  $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local; await refresh()
+  const s = storage({ repo: site.repo, key, local: local || (server && via('gh')) }); await s.hello(); store = s; if (server) return admin(); if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) { localStorage.setItem(KEY, key); own(true); entrust(key) }
+  $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local; await refresh(); offer()
 }
 // 관리자로 로그인했으면 열쇠 단추가 로그아웃이 된다
-async function admin() { const k = $('#key'); k.classList.replace('main', 'quiet'); k.textContent = '로그아웃'; k.onclick = async () => { await signOut(); location.reload() }; await refresh() }
+async function admin() { const k = $('#key'); k.classList.replace('main', 'quiet'); k.textContent = '로그아웃'; k.onclick = async () => { await signOut(); location.reload() }; await refresh(); offer() }
+/** 열쇠가 있어도 나은이의 가족 기기일 수 있다. 글방과 놀이터에 고치기 단추를 보일지 처음 한 번만 묻는다 */
+function offer() { $('#offer').hidden = local || owner() !== null }
+for (const b of document.querySelectorAll('#offer button')) b.onclick = () => { own(b.value === 'yes'); offer(); say(b.value === 'yes' ? '이제 글방 화면에서도 새 글·고치기·지우기를 할 수 있어요.' : '') }
+$('#owner').onchange = e => { own(e.target.checked); offer() }
 $('#login').href = loginUrl()
 $('#make').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: '민트쌤 글방', description: '글방에 글 올리기', target_name: site.repo.split('/')[0], expires_in: '365', contents: 'write' })}`
-$('#key').onclick = () => { $('#keys-note').textContent = ''; $('#secret').value = ''; $('#forget').hidden = !localStorage.getItem(KEY); $('#keys').showModal() }
+$('#key').onclick = () => { $('#keys-note').textContent = ''; $('#secret').value = ''; $('#forget').hidden = $('#owner').parentElement.hidden = !saved(); $('#owner').checked = !!owner(); $('#recall').hidden = !vault || !!saved(); $('#keys').showModal() }
 $('#keys [data-close]').onclick = () => $('#keys').close()
-$('#forget').onclick = () => { localStorage.removeItem(KEY); location.reload() }
+$('#forget').onclick = () => { unregister(); location.reload() }
+$('#recall button').onclick = async () => { const key = await recall(); if (!key) return $('#secret').focus(); $('#secret').value = key; $('#keep').click() }
+$('#keys form').onsubmit = e => { if (e.submitter === $('#keep') || !e.submitter) { e.preventDefault(); $('#keep').onclick() } }
 $('#keep').onclick = async () => { const key = $('#secret').value.trim(); if (!key) return; $('#keep').disabled = true; $('#keys-note').textContent = ''; try { await enter(key, true); $('#secret').value = ''; $('#keys').close() } catch (e) { $('#keys-note').textContent = e.message } finally { $('#keep').disabled = false } }
 
 // ---------- 저장소의 글과 책 ----------
@@ -43,8 +52,8 @@ const inBoard = id => id === 'books' ? shelf.books.map(b => ({ ...b, key: 'books
 function list() {
   $('#boards').replaceChildren(...boards.map(b => {
     const li = document.createElement('li'), up = inBoard(b.id), own = [...mine.values()].filter(d => d.board === b.id && !up.some(u => u.key === d.id)).sort((x, y) => y.at - x.at)
-    li.innerHTML = `<button type="button" class="board w${weight(up.length)}" aria-expanded="${b.id === open}">${esc(b.name)}</button><ul><li><button type="button" class="new">${b.id === 'books' ? '책 꽂기' : '새 글'}</button></li>${[...own.map(d => ({ key: d.id, title: d.title, mark: '쓰는 중' })), ...up.map(u => ({ key: u.key, title: u.title, mark: mine.has(u.key) ? '고치는 중' : u.date.slice(2).replaceAll('-', '.') }))].map(i => `<li><button type="button" class="item" data-key="${esc(i.key)}" aria-current="${now?.id === i.key}"><b>${esc(i.title) || '제목 없음'}</b><i>${esc(i.mark)}</i></button></li>`).join('')}</ul>`
-    li.querySelector('.board').onclick = () => { open = open === b.id ? '' : b.id; list() }; li.querySelector('.new').onclick = () => start(b.id); for (const i of li.querySelectorAll('.item')) i.onclick = () => load(i.dataset.key); return li
+    li.innerHTML = `<button type="button" class="board w${weight(up.length)}" aria-expanded="${b.id === open}">${esc(b.name)}</button><ul><li><button type="button" class="new">${b.id === 'books' ? '책 꽂기' : '새 글'}</button></li>${[...own.map(d => ({ key: d.id, title: d.title, mark: '쓰는 중' })), ...up.map(u => ({ key: u.key, title: u.title, mark: mine.has(u.key) ? '고치는 중' : u.date.slice(2).replaceAll('-', '.') })), ...(store ? gone() : []).filter(g => g.key.startsWith(b.id + '/') && !posts.has(g.key)).map(g => ({ key: 'gone:' + g.key, title: g.title, mark: '지운 글' }))].map(i => `<li><button type="button" class="item" data-key="${esc(i.key)}" aria-current="${now?.id === i.key}"><b>${esc(i.title) || '제목 없음'}</b><i>${esc(i.mark)}</i></button></li>`).join('')}</ul>`
+    li.querySelector('.board').onclick = () => { open = open === b.id ? '' : b.id; list() }; li.querySelector('.new').onclick = () => start(b.id); for (const i of li.querySelectorAll('.item')) i.onclick = () => i.dataset.key.startsWith('gone:') ? work(() => dig(i.dataset.key.slice(5))) : load(i.dataset.key); return li
   }))
 }
 
@@ -59,6 +68,21 @@ async function load(key) {
     say('글을 여는 중이에요'); const p = posts.get(key), text = parse(await store.text(p.sha)); say(''); show({ ...text, id: key, board, n: p.n, up: true, pictures: [], at: 0 })
   } catch (e) { say(e.message, true) }
 }
+/** 지운 글을 꺼낸다. 쓰던 글로 열리고, 올리면 있던 자리(주소)에 다시 나타난다 */
+async function dig(key) {
+  const g = gone().find(g => g.key === key), [board, n] = key.split('/'), isText = f => f.path.endsWith('/post.md'); say('지운 글을 꺼내는 중이에요')
+  const text = parse(await store.text(g.files.find(isText).sha)), pictures = await Promise.all(g.files.filter(f => !isText(f)).map(async f => ({ name: f.path.slice(folder(key).length), blob: await store.blob(f.sha) })))
+  const d = { ...text, id: `${board}/new-${Date.now().toString(36)}`, board, n: +n, pictures, at: Date.now() }; mine.set(d.id, d); await drafts.save(d); drop(key); show(d); say('꺼냈어요. 고쳐서 올리면 있던 자리에 다시 나타나요.')
+}
+/** 주소 끝의 #new/게시판, #게시판/번호로 바로 연다. 글방 화면의 단추가 이렇게 부른다 */
+async function jump() {
+  const to = local ? '' : decodeURIComponent(location.hash.slice(1)), [a, b] = to.split('/'); if (!to) return
+  if (a === 'new') return boards.some(x => x.id === b) && start(b); if (!boards.some(x => x.id === a) || now?.id === to) return
+  if (!b) { open = a; return list() } if (mine.has(to) || posts.has(to) || (a === 'books' && shelf.books.some(x => x.id === b))) { open = a; return load(to) }
+  if (b.startsWith('new-')) return start(a); if (store) say('그 글이 없어요. 이미 지운 글일 수 있어요.', true)
+}
+addEventListener('hashchange', jump)
+const mark = id => { if (!local) history.replaceState(null, '', location.pathname + (id ? '#' + id : '')) }
 let saving, pending = null
 /** 미뤄 둔 저장을 마친다. 다른 글로 넘어갈 때도 부른다 */
 async function flush() { clearTimeout(saving); const d = pending; pending = null; if (!d) return; try { await drafts.save(d); if (now === d) say(`이 기기에 저장했어요 ${clock()}`) } catch { say('이 기기에 저장하지 못했어요. 브라우저의 저장 공간을 확인해 주세요.', true) } list() }
@@ -68,15 +92,15 @@ addEventListener('visibilitychange', () => document.hidden && flush())
 const FIELD = { post: { title: '#title', summary: '#summary', date: '#date', body: '#body' }, book: { title: '#b-title', author: '#b-author', line: '#b-line', review: '#b-review', read: '#b-read', rating: '#b-rating' } }
 const kind = () => now?.board === 'books' ? 'book' : 'post'
 function show(d) {
-  flush(); now = d; body.classList.add('editing'); $('#blank').hidden = true; $('#post').hidden = kind() !== 'post'; $('#book').hidden = kind() !== 'book'
+  flush(); now = d; mark(d.id); body.classList.add('editing'); $('#blank').hidden = true; $('#post').hidden = kind() !== 'post'; $('#book').hidden = kind() !== 'book'
   for (const [k, s] of Object.entries(FIELD[kind()])) $(s).value = d[k] ?? ''
-  if (kind() === 'book') { $('#found').hidden = true; $('#found-note').textContent = ''; $('#query').value = ''; $('#b-away').textContent = d.up ? '책 빼기' : '지우기' } else $('#away').textContent = d.up ? '공개 내리기' : '지우기'
+  if (kind() === 'book') { $('#found').hidden = true; $('#found-note').textContent = ''; $('#query').value = ''; $('#b-away').textContent = d.up ? '책 빼기' : '지우기' }
   $('#look').hidden = kind() === 'book'; see(kind() === 'post' && side); say(''); list(); arm(); draw(true); scrollTo(0, 0); $('main').scrollTop = 0
 }
 for (const [k, set] of Object.entries(FIELD)) for (const [name, s] of Object.entries(set)) $(s).addEventListener('input', () => { if (!now || kind() !== k) return; now[name] = $(s).value; touch(); draw() })
 for (const s of ['#title', '#summary', '#b-title']) $(s).addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); ({ '#title': $('#summary'), '#summary': $('#body'), '#b-title': $('#b-author') })[s].focus() } })
 const arm = () => { const ready = !!now?.title.trim() && (kind() === 'book' || !!now.body.trim()); $('#send').disabled = busy || !ready || (now.up && !mine.has(now.id)); $('#send').textContent = now?.up ? '고친 것 올리기' : '올리기' }
-$('#back').onclick = () => { body.classList.remove('editing'); see(false); now = null; $('#blank').hidden = false; $('#post').hidden = $('#book').hidden = true; list(); arm() }
+$('#back').onclick = () => { body.classList.remove('editing'); see(false); now = null; mark(''); $('#blank').hidden = false; $('#post').hidden = $('#book').hidden = true; list(); arm() }
 addEventListener('keydown', e => { if ((e.ctrlKey || e.metaKey) && e.key === 's') { e.preventDefault(); if (now) touch() } if ((e.ctrlKey || e.metaKey) && e.key === 'b' && document.activeElement === $('#body')) { e.preventDefault(); put('bold') } })
 
 // ---------- 본문 꾸미기 ----------
@@ -148,31 +172,35 @@ $('#send').onclick = () => work(async () => {
     if (!await confirmOpen(d, d.line + d.review)) return; say('올리는 중이에요'); const b = files.find(f => f.path === 'books.json'), latest = (await store.files()).find(f => f.path === 'books.json'); if (latest) shelf = JSON.parse(await store.text(latest.sha)); else if (!b) shelf = { books: [] }
     const id = d.up ? d.id.split('/')[1] : 'b' + Date.now().toString(36), book = Object.fromEntries(['title', 'author', 'publisher', 'line', 'review', 'read', 'rating', 'isbn', 'cover', 'spine', 'link', 'from'].map(k => [k, typeof d[k] === 'string' ? d[k].trim() : d[k]]).filter(([, v]) => v)); if (book.rating) book.rating = +book.rating
     const i = shelf.books.findIndex(b => b.id === id); i < 0 ? shelf.books.unshift({ id, ...book }) : shelf.books[i] = { id, ...book }
-    const sha = await store.commit(`서재: ${book.title}`, new Map([['books.json', JSON.stringify(shelf, null, 2) + '\n']])); await done(d, 'books/' + id); return watch(sha, site.home + '#library', '서재에 꽂았어요')
+    const sha = await store.commit(`서재: ${book.title}`, new Map([['books.json', JSON.stringify(shelf, null, 2) + '\n']])); await done(d, 'books/' + id); watch(sha, site.home + '#library', '서재에 꽂았어요.'); return
   }
   check(d); render(d.body, pictures(d)); if (!await confirmOpen(d, d.title + d.summary + d.body)) return; say('올리는 중이에요'); files = await store.files()
-  const n = d.n ?? 1 + Math.max(0, ...files.map(f => +(f.path.match(new RegExp(`^posts/${d.board}/(\\d+)/`)) || [])[1] || 0)), dir = `posts/${d.board}/${n}/`, used = name => d.body.includes(name)
+  const free = !d.up && d.n && !files.some(f => f.path.startsWith(`posts/${d.board}/${d.n}/`)) // 지웠다 꺼낸 글은 있던 자리가 비어 있으면 그대로
+  const n = d.up || free ? d.n : 1 + Math.max(0, ...files.map(f => +(f.path.match(new RegExp(`^posts/${d.board}/(\\d+)/`)) || [])[1] || 0)), dir = `posts/${d.board}/${n}/`, used = name => d.body.includes(name)
   const changes = new Map([[dir + 'post.md', compose({ ...d, updated: d.up && d.date !== today() ? today() : d.updated })], ...d.pictures.filter(p => used(p.name)).map(p => [dir + p.name, p.blob])]); for (const f of files) if (f.path.startsWith(dir) && !f.path.endsWith('/post.md') && !used(f.path.slice(dir.length))) changes.set(f.path, null)
-  const sha = await store.commit(`${site.boards.find(b => b.id === d.board).name}: ${d.title}`, changes); await done(d, `${d.board}/${n}`); await watch(sha, `${site.base}${d.board}/${n}/`, '공개했어요')
+  const sha = await store.commit(`${site.boards.find(b => b.id === d.board).name}: ${d.title}`, changes), url = `${site.base}${d.board}/${n}/`, what = d.up ? '고쳤어요.' : '올렸어요.'; remember({ sha, title: `‘${d.title}’ 글을`, what, url }); await done(d, `${d.board}/${n}`); watch(sha, url, what)
 })
 async function done(d, key) { await forget(d); await refresh(); now = null; await load(key) }
-/** GitHub가 사이트를 다시 지을 때까지 기다렸다가 알려 준다 */
-async function watch(sha, url, text) {
-  for (let i = 0; i < 70; i++) { say('GitHub가 사이트를 짓고 있어요. 1분쯤 걸려요.'); await new Promise(r => setTimeout(r, 4000)); try { if ((await (await fetch(`${site.base}version.txt?${Date.now()}`, { cache: 'no-store' })).text()).trim() === sha) return say(`${esc(text)} <a href="${esc(url)}${url.includes('#') ? '' : '?' + sha.slice(0, 7)}" target="_blank" rel="noopener">보기</a>`, false, true) } catch {} }
-  say('올렸어요. 사이트에 보이기까지 조금 더 걸리고 있어요.')
+/** 사이트에 나타날 때까지 기다렸다가 알려 준다. 기다리는 동안에도 다른 글을 쓰고 올릴 수 있고, 새로 올린 것이 있으면 그것만 기다린다 */
+let waiting = 0
+async function watch(sha, url, text, undo) {
+  const mine = ++waiting, tell = line => { say(line); if (undo) also('되돌리기', () => work(() => putBack(undo))) }; tell(`${text} ${undo ? '모두에게서 사라지기까지' : '모두에게 보이기까지'} 1분쯤 걸려요.`); const done = await until(site.base, sha, store); if (mine !== waiting) return
+  if (!done) return say('올렸어요. 사이트에 보이기까지 조금 더 걸리고 있어요.'); settle(); if (undo) return tell('이제 모두에게서 사라졌어요.')
+  say(`${esc(text)} <a href="${esc(url)}${url.includes('#') ? '' : '?' + sha.slice(0, 7)}" target="_blank" rel="noopener">보기</a>`, false, true)
 }
+async function putBack(record) { say('되돌리는 중이에요'); const sha = await restore(store, record), url = `${site.base}${record.key}/`; remember({ sha, title: `‘${record.title}’ 글을`, what: '되살렸어요.', url }); await refresh(); await load(record.key); watch(sha, url, '되살렸어요.') }
 $('#away').onclick = $('#b-away').onclick = () => work(async () => {
   const d = now; if (!d.up) { if (!await ask('쓰던 글을 지울까요?', '지우기', [para('이 기기에 있던 글이 사라지고 되돌릴 수 없어요.', 'warn')])) return; await forget(d); $('#back').click(); return }
   if (!store) { $('#key').click(); return }
-  if (kind() === 'book') { if (!await ask('서재에서 이 책을 뺄까요?', '빼기', [para('쓴 글은 이 기기에 남겨 둘게요.')])) return; const f = (await store.files()).find(f => f.path === 'books.json'); shelf = JSON.parse(await store.text(f.sha)); shelf.books = shelf.books.filter(b => 'books/' + b.id !== d.id); const sha = await store.commit(`서재에서 뺌: ${d.title}`, new Map([['books.json', JSON.stringify(shelf, null, 2) + '\n']])); await keep({ ...d, id: fresh('books').id, up: false }); return watch(sha, site.home + '#library', '책을 뺐어요') }
-  if (!await ask('이 글의 공개를 내릴까요?', '내리기', [para('사이트에서는 사라지고, 글은 이 기기에 쓰는 중인 글로 남겨 둘게요.')])) return
-  say('내리는 중이에요'); files = await store.files(); const dir = `posts/${d.board}/${d.n}/`, inside = files.filter(f => f.path.startsWith(dir)), extra = await Promise.all(inside.filter(f => !f.path.endsWith('post.md') && !d.pictures.some(p => dir + p.name === f.path)).map(async f => ({ name: f.path.slice(dir.length), blob: await store.blob(f.sha) })))
-  const sha = await store.commit(`내림: ${d.title}`, new Map(inside.map(f => [f.path, null]))); await forget(d); const { n, ...rest } = d; await keep({ ...rest, id: fresh(d.board).id, up: false, pictures: [...d.pictures, ...extra] }); await watch(sha, site.base + d.board + '/', '공개를 내렸어요')
+  if (kind() === 'book') { if (!await ask('서재에서 이 책을 뺄까요?', '빼기', [para('쓴 글은 이 기기에 남겨 둘게요.')])) return; const f = (await store.files()).find(f => f.path === 'books.json'); shelf = JSON.parse(await store.text(f.sha)); shelf.books = shelf.books.filter(b => 'books/' + b.id !== d.id); const sha = await store.commit(`서재에서 뺌: ${d.title}`, new Map([['books.json', JSON.stringify(shelf, null, 2) + '\n']])); await keep({ ...d, id: fresh('books').id, up: false }); watch(sha, site.home + '#library', '책을 뺐어요.'); return }
+  const title = posts.get(d.id)?.title || d.title; if (!await ask(`‘${title}’ 글을 지울까요?`, '지우기', [para('사이트에서 사라져요. 마음이 바뀌면 바로 되돌리거나, 나중에 목록의 ‘지운 글’에서 다시 꺼낼 수 있어요.'), ...(mine.has(d.id) ? [para('올리지 않은 고친 내용은 함께 사라져요.', 'warn')] : [])])) return
+  say('지우는 중이에요'); const { sha, record } = await remove(store, d.id, title); remember({ sha, title: `‘${title}’ 글을`, what: '지웠어요.', hide: [d.id], undo: record }); await forget(d); $('#back').click(); await refresh(); watch(sha, '', '지웠어요.', record)
 })
 async function keep(d) { d.at = Date.now(); mine.set(d.id, d); await drafts.save(d); await refresh(); show(d) }
 
 // ---------- 시작 ----------
 for (const d of await drafts.all().catch(() => [])) mine.set(d.id, d); list()
+const begin = (key, keep) => enter(key, keep).then(jump).catch(e => say(e.message, true))
 if (shared) { say(`글쓰기는 <a href="${site.home.replace(/\/$/, '')}${site.base}write/">놀이터 주소</a>에서 열어 주세요.`, true, true); $('#key').hidden = true }
-else if (await signedIn()) { server = true; enter('', false).catch(e => say(e.message, true)) }
-else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say(`<a href="${esc(loginUrl())}">관리자로 로그인</a>하거나, 처음 한 번만 열쇠를 넣으면 돼요.`, false, true); $('#key').classList.replace('quiet', 'main') }
+else if (secret()) begin(secret(), false)
+else { const me = await session(); $('#admin-way').hidden = !me.ready && !me.admin; if (me.admin) { server = true; begin('', false) } else { jump(); say('처음 한 번만 이 기기에 열쇠를 넣으면 돼요.'); $('#key').classList.replace('quiet', 'main'); $('#key').textContent = '이 기기 등록' } }

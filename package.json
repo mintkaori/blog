@@ -7,8 +7,8 @@
   "scripts": {
     "build": "node scripts/build.mjs",
     "preview": "node scripts/serve.mjs",
-    "write": "node write/server.mjs",
-    "test": "node --test tests/*.test.mjs"
+    "test": "node --test tests/*.test.mjs",
+    "test:pen": "node tests/pen.mjs"
   },
   "dependencies": {
     "marked": "^18.4.1",

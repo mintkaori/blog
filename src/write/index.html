@@ -10,6 +10,7 @@
 <link rel="icon" type="image/svg+xml" href="%%BASE%%icon.svg">
 <link rel="stylesheet" href="%%BASE%%write/font.css?%%STAMP%%">
 <link rel="stylesheet" href="%%BASE%%write/write.css?%%STAMP%%">
+<script src="%%BASE%%write/wait.js?%%STAMP%%"></script>
 <script type="application/json" id="site">%%SITE%%</script>
 <script type="module" src="%%BASE%%write/app.js?%%STAMP%%"></script>
 </head>
@@ -22,6 +23,8 @@
   <button type="button" id="look" class="quiet" aria-pressed="false">미리보기</button>
   <button type="button" id="send" class="main" disabled>올리기</button>
 </header>
+
+<p id="offer" hidden>이 기기를 민트쌤 기기로 쓸까요? 글방과 놀이터 화면에 고치기 단추가 나타나요. <button type="button" value="yes" class="main">네</button><button type="button" value="no" class="quiet">아니요</button></p>
 
 <nav class="side" aria-label="게시판과 글">
   <ul id="boards"></ul>
@@ -57,15 +60,19 @@
 
 <dialog id="keys">
   <form method="dialog">
-    <h2>이 기기에서 글 올리기</h2>
-    <p><a id="login">관리자로 로그인</a>하면 열쇠 없이 바로 쓸 수 있어요. 아니면 GitHub에서 만든 열쇠를 한 번만 넣어도 이 기기에서 계속 쓸 수 있어요.</p>
+    <h2>이 기기 등록하기</h2>
+    <p>GitHub에서 만든 열쇠를 한 번만 넣으면, 이 기기에서는 글방과 놀이터를 그 자리에서 쓰고 고칠 수 있어요.</p>
+    <p id="admin-way" hidden><a id="login">관리자로 로그인</a>하면 열쇠 없이도 쓸 수 있어요.</p>
     <ol>
       <li><a id="make" target="_blank" rel="noopener">열쇠 만들기</a>를 눌러 GitHub에 로그인해요.</li>
-      <li><b>Repository access</b>에서 <b>Only select repositories</b>를 누르고 <b>blog</b>만 골라요.</li>
+      <li><b>Repository access</b>에서 <b>Only select repositories</b>를 누르고 <b>blog</b>를 골라요.</li>
       <li>맨 아래 <b>Generate token</b>을 누르고, 나온 글자를 복사해 여기에 붙여 넣어요.</li>
     </ol>
-    <input type="password" id="secret" placeholder="github_pat_…" aria-label="GitHub 열쇠" autocomplete="off" spellcheck="false">
-    <p class="tip">열쇠는 이 브라우저에만 남고, blog 저장소에 글을 올릴 때만 써요. 여럿이 쓰는 컴퓨터에서는 다 쓴 뒤 열쇠를 지워 주세요.</p>
+    <input type="text" name="username" value="민트쌤 열쇠" autocomplete="username" readonly hidden>
+    <input type="password" id="secret" placeholder="github_pat_…" aria-label="GitHub 열쇠" autocomplete="current-password" spellcheck="false">
+    <p id="recall" hidden><button type="button" class="quiet">브라우저에 저장해 둔 열쇠 쓰기</button></p>
+    <p class="tip">열쇠는 이 브라우저에만 남고, blog 저장소에 올릴 때만 써요. 넣은 뒤 브라우저가 비밀번호로 저장할지 물으면, 저장해 두었다가 다른 기기에서 골라 넣을 수 있어요. 여럿이 쓰는 컴퓨터에는 넣지 마세요.</p>
+    <label class="check" hidden><input type="checkbox" id="owner"> 글방과 놀이터 화면에 고치기 단추 보이기</label>
     <p id="keys-note" class="warn" role="alert"></p>
     <div class="row"><button type="button" id="forget" class="quiet">열쇠 지우기</button><button type="button" class="quiet" data-close>닫기</button><button type="button" id="keep" class="main">넣기</button></div>
   </form>

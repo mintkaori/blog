@@ -11,6 +11,7 @@ import { esc, plain, render } from './markdown.mjs'
 import { check } from './head.mjs'
 import { naeun } from './naeun.mjs'
 import { readPosts } from './posts.mjs'
+import { rooms } from './rooms.mjs'
 import { webFont } from './type.mjs'
 
 const here = fileURLToPath(new URL('..', import.meta.url)), at = (...p) => join(here, ...p)
@@ -45,7 +46,7 @@ async function font(chars, name, dist) {
 }
 function ranges(list) { const n = [...list].map(c => c.codePointAt(0)).sort((a, b) => a - b), out = []; for (let i = 0; i < n.length;) { let j = i; while (n[j + 1] === n[j] + 1) j++; out.push(`U+${n[i].toString(16)}${j > i ? '-' + n[j].toString(16) : ''}`); i = j + 1 } return out.join(',') }
 
-export async function build({ dist = at('dist'), posts: dir = at('posts'), base, quiet } = {}) {
+export async function build({ dist = at('dist'), posts: dir = at('posts'), rooms: shelf = at('rooms'), base, quiet } = {}) {
   const site = JSON.parse(await readFile(at('site.json'), 'utf8')); base ??= site.base; const root = site.origin + base
   await mkdir(dist, { recursive: true }) // 덮어쓰기만 하고 지우지 않는다. GitHub에서는 늘 빈 곳에서 시작한다
   const posts = readPosts(dir, site.boards).map(check)
@@ -60,13 +61,13 @@ export async function build({ dist = at('dist'), posts: dir = at('posts'), base,
   const sprout = `${base}sprout.svg`
   const name = `<a class="name" href="${base}" data-dot>민트<span class="ssaem">쌤</span> 글방<i class="dot" aria-hidden="true"></i></a>`
   const top = now => `<header class="top">${name}${now === null ? '' : `<nav aria-label="게시판">${site.boards.map(b => `<a href="${base}${b.id}/"${b.id === now ? ' aria-current="page"' : ''}>${b.name}</a>`).join('')}</nav>`}<a class="out" href="${site.home}">놀이터</a></header>`
-  const foot = `<footer class="foot"><p>생각을 나누고 싶다면 <a href="mailto:${site.mail}">${site.mail}</a></p><p><a href="${base}feed.xml">새 글 받아 보기(RSS)</a><a href="${base}OFL.txt">글꼴 Pretendard(OFL)</a></p></footer>`
+  const foot = `<footer class="foot"><p>생각을 나누고 싶다면 <a href="mailto:${site.mail}">${site.mail}</a></p><p><a href="${base}feed.xml">새 글 받아 보기(RSS)</a><a href="${base}OFL.txt">글꼴 Pretendard(OFL)</a><a href="${base}write/" rel="nofollow">글쓰기</a></p></footer>`
   const page = ({ title, line, path, body, kind = 'page', now, extra = '', more = '' }) => `<!doctype html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; media-src 'self'; font-src 'self'; connect-src 'self'; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' https: data:; media-src 'self'; font-src 'self'; connect-src 'self' https://api.github.com; frame-src https://www.youtube-nocookie.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(line)}">
 <meta name="theme-color" content="#ffffff">
@@ -86,7 +87,7 @@ ${more}<link rel="icon" type="image/svg+xml" href="${base}icon.svg">
 <link rel="apple-touch-icon" href="${base}icon.png">
 <link rel="alternate" type="application/rss+xml" title="${site.name}" href="${base}feed.xml">
 %%STYLE%%${extra}
-<script src="${base}%%SCRIPT%%"></script>
+<script src="${base}%%SCRIPT%%" data-pen="${base}write/pen.js?%%PEN%%" data-repo="${site.repo}"></script>
 </head>
 <body class="${kind}">
 <a class="skip" href="#main">본문으로 바로 가기</a>
@@ -133,8 +134,9 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   // ---------- 글꼴: 모든 쪽에서 쓰는 묶음 하나 + 글마다 모자란 글자만 ----------
   const common = (await readFile(at('font/common.txt'), 'utf8')).trim(), latin = Array.from({ length: 95 }, (_, i) => String.fromCharCode(32 + i)).join('') + '–—·…‘’“”×→−±≤≥°%'
   const shell = [...pages].filter(([k]) => !posts.some(p => k === p.path + 'index.html')).map(([, v]) => v).join('')
-  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }, kid = await naeun({ root: here, dist, base, quiet })
-  const core = new Set([...latin, ...common, ...(shell.match(KO) || []), ...(JSON.stringify(books).match(KO) || []), ...(kid.text.match(KO) || []), ...(posts.map(p => p.title).join('').match(KO) || [])]), main = await font([...core].join(''), 'base', dist)
+  const penText = (await Promise.all(['pen.js', 'key.js', 'posts.js', 'live.js', 'github.js'].map(f => readFile(at('src/write', f), 'utf8')))).join('').replace(/^\s*(\/\/|\/\*\*).*$/gm, '')
+  const books = existsSync(at('books.json')) ? JSON.parse(await readFile(at('books.json'), 'utf8')) : { books: [] }, kid = await naeun({ root: here, dist, base, quiet }), play = await rooms({ dir: shelf, dist, base })
+  const core = new Set([...latin, ...common, ...(shell.match(KO) || []), ...(penText.match(KO) || []), ...(JSON.stringify(books).match(KO) || []), ...(kid.text.match(KO) || []), ...(play.text.match(KO) || []), ...(posts.map(p => p.title).join('').match(KO) || [])]), main = await font([...core].join(''), 'base', dist)
   const ks = new TextDecoder('euc-kr').decode(Uint8Array.from({ length: 25 * 94 * 2 }, (_, i) => i % 2 ? 0xA1 + (i >> 1) % 94 : 0xB0 + Math.floor((i >> 1) / 94))), full = await font(latin + ks + 'ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟㅢ', 'full', dist)
   for (const p of posts) {
     const lack = [...new Set(pages.get(p.path + 'index.html').match(KO) || [])].filter(c => !core.has(c)); let link = ''
@@ -142,17 +144,22 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
     pages.set(p.path + 'index.html', pages.get(p.path + 'index.html').replace(`%%EXTRA ${p.path}%%`, link))
   }
 
+  // ---------- 글쓰기 화면 조각의 판 번호: 하나라도 바뀌면 모두 새로 받는다 ----------
+  const parts = ['app.js', 'github.js', 'admin.js', 'drafts.js', 'key.js', 'posts.js', 'live.js', 'pen.js', 'wait.js', 'write.css', 'pen.css'], marked = await readFile(fileURLToPath(import.meta.resolve('marked')), 'utf8')
+  const deskStamp = hash((await Promise.all([...parts.map(f => `src/write/${f}`), 'scripts/head.mjs', 'scripts/markdown.mjs'].map(f => readFile(at(f), 'utf8')))).join('') + marked)
+  const linked = (code, own = deskStamp) => code.replace(/(from|import\()\s*'(\.{1,2}\/[\w./-]+\.js)'/g, (_, how, path) => `${how}${how === 'from' ? ' ' : ''}'${path}?${path.startsWith('./') ? own : deskStamp}'`)
+
   // ---------- 모습과 움직임 ----------
   const css = `@font-face{font-family:MintGarden;src:url('${base}${main.file}') format('woff2');font-weight:45 930;font-display:swap;unicode-range:${main.range}}\n` + (await readFile(at('src/style.css'), 'utf8')).replaceAll('%%BASE%%', base), js = await readFile(at('src/site.js'), 'utf8')
   const cssFile = `style-${hash(css)}.css`, jsFile = `site-${hash(js)}.js`; await writeFile(join(dist, cssFile), css); await writeFile(join(dist, jsFile), js)
-  for (const [file, html] of pages) { await mkdir(join(dist, file, '..'), { recursive: true }); await writeFile(join(dist, file), html.replace('%%STYLE%%', `<link rel="preload" as="font" type="font/woff2" href="${base}${main.file}" crossorigin>\n<link rel="stylesheet" href="${base}${cssFile}">`).replace('%%SCRIPT%%', jsFile)) }
+  for (const [file, html] of pages) { await mkdir(join(dist, file, '..'), { recursive: true }); await writeFile(join(dist, file), html.replace('%%STYLE%%', `<link rel="preload" as="font" type="font/woff2" href="${base}${main.file}" crossorigin>\n<link rel="stylesheet" href="${base}${cssFile}">`).replace('%%SCRIPT%%', jsFile).replace('%%PEN%%', deskStamp)) }
 
   // ---------- 그림, 새 글 소식 ----------
   await copyFile(at('src/sprout.svg'), join(dist, 'sprout.svg')); await copyFile(at('src/icon.svg'), join(dist, 'icon.svg')); await copyFile(at('font/OFL.txt'), join(dist, 'OFL.txt')); await sharp(at('src/icon.svg'), { density: 300 }).resize(180).flatten({ background: '#fff' }).png().toFile(join(dist, 'icon.png'))
   const cards = at('.cache', 'cards'); await mkdir(cards, { recursive: true })
   const draw = async (title, small, out) => { const keep = join(cards, hash(title + small + 'v1') + '.png'); if (!existsSync(keep)) await writeFile(keep, await card(title, small)); await copyFile(keep, join(dist, out)) }
   await draw(site.name, site.line, 'card.png'); for (const p of posts) await draw(p.title, p.board.name, p.path + 'card.png')
-  await writeFile(join(dist, 'posts.json'), JSON.stringify({ name: site.name, font: { src: base + main.file, range: main.range }, full: { src: base + full.file }, boards: site.boards.map(b => ({ id: b.id, name: b.name, line: b.line, url: `${base}${b.id}/`, count: of(b.id).length })), posts: posts.slice(0, 40).map(p => ({ board: p.board.id, title: p.title, summary: p.summary, date: p.date, url: p.url })) }))
+  await writeFile(join(dist, 'posts.json'), JSON.stringify({ name: site.name, font: { src: base + main.file, range: main.range }, full: { src: base + full.file }, rooms: play.stamps, boards: site.boards.map(b => ({ id: b.id, name: b.name, line: b.line, url: `${base}${b.id}/`, count: of(b.id).length })), posts: posts.slice(0, 40).map(p => ({ board: p.board.id, title: p.title, summary: p.summary, date: p.date, url: p.url })) }))
   const rss = s => esc(s).replace(/%%/g, ''), abs = html => html.replace(/(src|href)="\//g, `$1="${site.origin}/`)
   await writeFile(join(dist, 'feed.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom"><channel><title>${site.name}</title><link>${root}</link><description>${rss(site.line)}</description><language>ko</language><atom:link href="${root}feed.xml" rel="self" type="application/rss+xml"/>${posts.slice(0, 20).map(p => `<item><title>${rss(p.title)}</title><link>${root}${p.path}</link><guid>${root}${p.path}</guid><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate><category>${p.board.name}</category><description>${esc(abs(p.html))}</description></item>`).join('')}</channel></rss>\n`)
   await writeFile(join(dist, 'sitemap.xml'), `<?xml version="1.0" encoding="utf-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${['', ...site.boards.map(b => b.id + '/'), ...posts.map(p => p.path)].map(u => `<url><loc>${root}${u}</loc></url>`).join('')}</urlset>\n`)
@@ -162,19 +169,18 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   // ---------- 글쓰기 화면: 무엇이든 칠 수 있게 한글 2,350자를 모두 담은 글꼴을 쓴다 ----------
   const desk = join(dist, 'write'), blob = text => { const b = Buffer.from(text); return createHash('sha1').update(`blob ${b.length}\0`).update(b).digest('hex') }
   await mkdir(desk, { recursive: true })
-  for (const file of ['app.js', 'github.js', 'admin.js', 'drafts.js', 'write.css']) await copyFile(at('src/write', file), join(desk, file))
-  await copyFile(at('scripts/head.mjs'), join(desk, 'head.js')); await copyFile(fileURLToPath(import.meta.resolve('marked')), join(desk, 'marked.js'))
-  await writeFile(join(desk, 'markdown.js'), (await readFile(at('scripts/markdown.mjs'), 'utf8')).replace("from 'marked'", "from './marked.js'"))
+  for (const file of parts) { const code = await readFile(at('src/write', file), 'utf8'); await writeFile(join(desk, file), file.endsWith('.js') ? linked(code) : code) }
+  await writeFile(join(desk, 'head.js'), linked(await readFile(at('scripts/head.mjs'), 'utf8'))); await writeFile(join(desk, 'marked.js'), marked)
+  await writeFile(join(desk, 'markdown.js'), linked((await readFile(at('scripts/markdown.mjs'), 'utf8')).replace("from 'marked'", "from './marked.js'")))
   await writeFile(join(desk, 'posts.json'), JSON.stringify(posts.map(p => ({ sha: blob(p.source.replaceAll('\r\n', '\n')), title: p.title, date: p.date, summary: p.summary }))))
   await writeFile(join(desk, 'font.css'), `@font-face{font-family:MintGarden;src:url('${base}${full.file}') format('woff2');font-weight:45 930;font-display:swap}\n`)
   const info = { repo: site.repo, origin: site.origin, base, home: site.home, mail: site.mail, boards: site.boards, style: base + cssFile, script: base + jsFile }
-  const stamp = hash((await Promise.all(['src/write/app.js', 'src/write/github.js', 'src/write/admin.js', 'src/write/write.css', 'scripts/markdown.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
-  await writeFile(join(desk, 'index.html'), (await readFile(at('src/write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', stamp).replace('%%SITE%%', () => JSON.stringify(info).replaceAll('<', '\\u003c')))
+  await writeFile(join(desk, 'index.html'), (await readFile(at('src/write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', deskStamp).replace('%%SITE%%', () => JSON.stringify(info).replaceAll('<', '\\u003c')))
   // ---------- 나은이의 글쓰기: 글쓰기의 부품을 함께 쓴다 ----------
   const pen = join(dist, 'naeun', 'write'), own = ['app.js', 'write.css', 'likes.js']; await mkdir(pen, { recursive: true })
-  for (const file of [...own, 'mark.svg']) await copyFile(at('src/naeun-write', file), join(pen, file))
+  const kidStamp = hash((await Promise.all(own.map(f => readFile(at(`src/naeun-write/${f}`), 'utf8')))).join('') + deskStamp)
+  for (const file of [...own, 'mark.svg']) { const code = await readFile(at('src/naeun-write', file), 'utf8'); await writeFile(join(pen, file), file.endsWith('.js') ? linked(code, kidStamp) : code) }
   await writeFile(join(pen, 'index.json'), JSON.stringify(kid.index)); await writeFile(join(dist, 'naeun', 'family.json'), JSON.stringify({ repo: site.family }))
-  const kidStamp = hash((await Promise.all([...own.map(f => `src/naeun-write/${f}`), 'src/write/github.js', 'src/write/admin.js', 'scripts/head.mjs'].map(f => readFile(at(f), 'utf8')))).join(''))
   const kidInfo = { repo: site.repo, family: site.family, origin: site.origin, base, home: site.home, style: base + cssFile, script: base + jsFile }
   await writeFile(join(pen, 'index.html'), (await readFile(at('src/naeun-write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', kidStamp).replace('%%SITE%%', () => JSON.stringify(kidInfo).replaceAll('<', '\\u003c')))
   await writeFile(join(dist, 'version.txt'), process.env.GITHUB_SHA || 'local')

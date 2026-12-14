@@ -1,4 +1,7 @@
 :root { color-scheme: light; --ink: #14323b; --soft: #58707a; --line: #dfe8e8; --wash: #f2f6f5; --mint: #0b7a55; --warn: #a8321a; --pen: MintGarden, Pretendard, system-ui, sans-serif; --code: ui-monospace, 'Cascadia Code', Menlo, Consolas, monospace }
+/* 글방에서 단추를 눌러 들어오면 이름이 그대로 이어진다 */
+@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto } }
+.name { view-transition-name: name }
 * { box-sizing: border-box }
 [hidden] { display: none !important }
 body { margin: 0; height: 100dvh; display: grid; grid-template: auto minmax(0, 1fr) / 290px minmax(0, 1fr); color: var(--ink); background: #fff; font: 450 16px/1.6 var(--pen); letter-spacing: -.014em; word-break: keep-all }
@@ -67,3 +70,8 @@ dialog a { color: var(--mint); font-weight: 700 }
   #paper { position: fixed; inset: 60px 0 0; z-index: 2; background: #fff; border: 0 } #boards .board { font-size: 30px }
 }
 .w0 { font-weight: 210 } .w1 { font-weight: 330 } .w2 { font-weight: 390 } .w3 { font-weight: 440 } .w4 { font-weight: 490 } .w5 { font-weight: 550 } .w6 { font-weight: 610 } .w7 { font-weight: 670 } .w8 { font-weight: 730 } .w9 { font-weight: 790 } .w10 { font-weight: 850 }
+
+#offer { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin: 0 clamp(16px, 2.4vw, 34px) 8px; padding: 12px 18px; border-radius: 14px; background: var(--wash); font-size: 15px } #offer .main { margin-left: auto }
+#state button { min-height: 32px; padding: 0 10px; border-radius: 9px; color: var(--mint); font-weight: 720 } #state button:hover { background: var(--wash) }
+.check { display: flex; align-items: center; gap: 10px } .check input { width: 20px; min-height: 20px; accent-color: var(--mint) }
+#recall .quiet { padding: 0 14px; background: var(--wash); color: var(--ink) }

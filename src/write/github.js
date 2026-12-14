@@ -20,11 +20,13 @@ export function storage({ repo, key, local }) {
     async files() { const t = await call('/git/trees/main?recursive=1'); return t.tree.filter(f => f.type === 'blob').map(({ path, sha }) => ({ path, sha })) },
     text: async sha => (await call('/git/blobs/' + sha, { raw: true })).text(),
     blob: async sha => (await call('/git/blobs/' + sha, { raw: true })).blob(),
-    /** changes: 경로 → 글자 | Blob | null(지우기). 그 사이 다른 곳에서 올렸으면 새 상태 위에 다시 얹는다 */
+    /** later 커밋이 sha 커밋을 담고 있나(그 뒤에 이어진 것인가) */
+    async holds(sha, later) { try { return ['ahead', 'identical'].includes((await call(`/compare/${sha}...${later}`)).status) } catch { return false } },
+    /** changes: 경로 → 글자 | Blob | { sha }(저장소에 이미 있는 파일) | null(지우기). 그 사이 다른 곳에서 올렸으면 새 상태 위에 다시 얹는다 */
     async commit(message, changes) {
       const tree = []
       for (const [path, v] of changes) {
-        if (v === null) { tree.push({ path, mode: '100644', type: 'blob', sha: null }); continue }
+        if (v === null || v.sha) { tree.push({ path, mode: '100644', type: 'blob', sha: v && v.sha }); continue }
         if (typeof v === 'string') { tree.push({ path, mode: '100644', type: 'blob', content: v }); continue }
         const { sha } = await call('/git/blobs', { method: 'POST', body: { encoding: 'base64', content: base64(new Uint8Array(await v.arrayBuffer())) } }); tree.push({ path, mode: '100644', type: 'blob', sha })
       }
