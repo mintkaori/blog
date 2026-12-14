@@ -1,0 +1,46 @@
+{
+  "name": "민트쌤의 놀이터",
+  "tagline": "재미있는 걸 코딩으로 만들어보는 20년차 교사",
+  "email": "mintring125@gmail.com",
+  "profile": {
+    "name": "민트쌤 김형석",
+    "image": "profile/mint-avatar.png",
+    "hello": "안녕하세요.",
+    "intro": "강원도 초등교사, 게임, 인터랙티브 도구, 스토리텔링에 관심이 많고 재밌어 보이는 이것저것을 만들어요.",
+    "career": [
+      {
+        "when": "현재",
+        "what": "강원 태백 황지중앙초 교사"
+      },
+      {
+        "when": "2023–2025",
+        "what": "한국교원대학교 초등수학교육 석사"
+      },
+      {
+        "when": "2024–2026",
+        "what": "AIEDAP 마스터교원"
+      }
+    ],
+    "links": [
+      {
+        "label": "Threads",
+        "handle": "@mintkaori2",
+        "url": "https://www.threads.com/@mintkaori2"
+      },
+      {
+        "label": "YouTube",
+        "handle": "@mintring125",
+        "url": "https://www.youtube.com/@mintring125"
+      }
+    ]
+  },
+  "featured": [
+    "santa-village",
+    "haneul-yeollin-nal",
+    "god-hand-towering",
+    "malkkot-durumari",
+    "pretender",
+    "eleven-heroes-kart"
+  ],
+  "saved": "2026-12-14T03:33:13.821Z"
+}
