@@ -1,0 +1,272 @@
+{
+  "categories": [
+    {
+      "id": "lesson-game",
+      "label": "수업 게임"
+    },
+    {
+      "id": "play-3d",
+      "label": "놀이"
+    },
+    {
+      "id": "live",
+      "label": "실시간 강의"
+    },
+    {
+      "id": "tool",
+      "label": "도구"
+    }
+  ],
+  "apps": [
+    {
+      "id": "vivid-science-lab",
+      "title": "Vivid 초실감 과학 실험실",
+      "description": "병 속에 구름을 만들고, 높이를 올려 하늘의 구름을 관찰하는 초실감 가상 과학 실험실",
+      "url": "https://vivid-science-lab.vercel.app",
+      "icon": "icons/vivid-science-lab.png",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "5~6학년"
+      ],
+      "updated": "2026-12-16",
+      "scene": "scenes/vivid-science-lab.webp"
+    },
+    {
+      "id": "santa-village",
+      "title": "산타마을의 크리스마스 이브",
+      "description": "요정이 되어 눈 내린 산타마을을 걸어 다니는 크리스마스 이브 계기교육 게임 (3~6학년)",
+      "url": "https://santa-village.mintring125.workers.dev",
+      "icon": "icons/santa-village.png",
+      "category": "lesson-game",
+      "tags": [
+        "크리스마스",
+        "3D"
+      ],
+      "updated": "2026-12-12"
+    },
+    {
+      "id": "haneul-yeollin-nal",
+      "title": "개천: 신시를 세워라",
+      "description": "신단수 곁에 3D 마을을 일구고 풍백·우사·운사와 날씨를 돌보며 고조선을 세우는 개천절 역사 놀이",
+      "url": "https://haneul-yeollin-nal.vercel.app",
+      "icon": "icons/haneul-yeollin-nal.png",
+      "category": "lesson-game",
+      "tags": [
+        "역사",
+        "3D"
+      ],
+      "updated": "2026-12-09"
+    },
+    {
+      "id": "god-hand-towering",
+      "title": "구름신과 와르르 생태계 탑",
+      "description": "외우는 대신 직접 쌓고 무너뜨려 보며 생태계를 익히는 초등 과학 게임",
+      "url": "https://god-hand-towering.vercel.app",
+      "icon": "icons/god-hand-towering.png",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "3~4학년"
+      ],
+      "updated": "2026-12-10"
+    },
+    {
+      "id": "malkkot-durumari",
+      "title": "말꽃 두루마리",
+      "description": "가시말 도깨비를 고운 말로 바꾸는 종이 인형극 모험. 언어폭력 예방을 놀이로 배워요",
+      "url": "https://malkkot-durumari.vercel.app",
+      "icon": "icons/malkkot-durumari.png",
+      "category": "lesson-game",
+      "tags": [
+        "인성",
+        "국어"
+      ],
+      "updated": "2026-10-01"
+    },
+    {
+      "id": "pretender",
+      "title": "프리텐더",
+      "description": "모두 AI의 탈을 쓰고 떠드는 채팅방에서 진짜 AI 하나를 찾아내는 추리 파티게임",
+      "url": "https://pretender-production.up.railway.app",
+      "icon": "icons/pretender.png",
+      "category": "play-3d",
+      "tags": [
+        "추리",
+        "여럿이"
+      ],
+      "updated": "2026-12-11"
+    },
+    {
+      "id": "kkukkuk-playground",
+      "title": "꾹꾹 놀이터",
+      "description": "광고 없는 말랑이·키캡·왁스볼·슬라임 3D 놀이",
+      "url": "https://kkukkuk-playground.vercel.app",
+      "icon": "icons/kkukkuk-playground.png",
+      "category": "play-3d",
+      "tags": [
+        "3D",
+        "감각 놀이"
+      ],
+      "gate": "입장 코드",
+      "updated": "2026-11-23"
+    },
+    {
+      "id": "note-print",
+      "title": "누르면공책",
+      "description": "받아쓰기 노트처럼 급하게 필요한 교실 양식을 누르면 바로 인쇄",
+      "url": "https://note-print-production.up.railway.app",
+      "icon": "icons/note-print.png",
+      "category": "tool",
+      "tags": [
+        "인쇄",
+        "교실 양식"
+      ],
+      "updated": "2026-10-30"
+    },
+    {
+      "id": "eleven-heroes-kart",
+      "title": "열한 용사 카트",
+      "description": "열한 친구들이 마왕성까지 달리는 카트 레이싱. 혼자도, 여럿이도",
+      "url": "https://eleven-heroes-kart-production.up.railway.app",
+      "icon": "icons/eleven-heroes-kart.png",
+      "category": "play-3d",
+      "tags": [
+        "레이싱",
+        "여럿이"
+      ],
+      "updated": "2026-09-23"
+    },
+    {
+      "id": "rhythm-heroes-11",
+      "title": "리듬 용사 11",
+      "description": "열한 친구들과 박자에 맞춰 탭하고 마왕을 물리치는 리듬 게임",
+      "url": "https://rhythm-heroes-11-production.up.railway.app",
+      "icon": "icons/rhythm-heroes-11.png",
+      "category": "play-3d",
+      "tags": [
+        "리듬"
+      ],
+      "updated": "2026-09-24"
+    },
+    {
+      "id": "ink-friends",
+      "title": "잉크 프렌즈",
+      "description": "아이들이 그린 열한 친구들이 잉크로 땅을 칠하는 영역 배틀",
+      "url": "https://ink-friends-production.up.railway.app",
+      "icon": "icons/ink-friends.png",
+      "category": "play-3d",
+      "tags": [
+        "대전",
+        "캐릭터"
+      ],
+      "gate": "입장 코드",
+      "updated": "2026-09-27"
+    },
+    {
+      "id": "sky-lab",
+      "title": "층층하늘",
+      "description": "블록으로 탑을 쌓고 빛과 자석, 얼음과 덩굴의 힘을 실험해요",
+      "url": "https://sky-lab-psi.vercel.app",
+      "icon": "icons/sky-lab.png",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "탑 쌓기"
+      ],
+      "updated": "2026-12-05"
+    },
+    {
+      "id": "santa-kkukkuk",
+      "title": "산타마을 꾹꾹",
+      "description": "산타마을 친구들로 만든 젤리 말랑이와 캐릭터 키캡. 광고 없는 3D 꾹꾹 놀이",
+      "url": "https://santa-kkukkuk.mintring125.workers.dev",
+      "icon": "icons/santa-kkukkuk.png",
+      "category": "play-3d",
+      "tags": [
+        "3D",
+        "감각 놀이"
+      ],
+      "updated": "2026-11-26"
+    },
+    {
+      "id": "mahe",
+      "title": "마헤 — 거북이들의 한 바퀴",
+      "description": "가족과 함께 즐기는 실시간 3D 보드게임",
+      "url": "https://mahe-theta.vercel.app",
+      "icon": "icons/mahe.png",
+      "category": "play-3d",
+      "tags": [
+        "보드게임",
+        "실시간"
+      ],
+      "updated": "2026-08-04"
+    },
+    {
+      "id": "aiedap-pixel-lecture",
+      "title": "픽셀 강의실",
+      "description": "캐릭터로 입장해 말풍선과 반응(❓👍😮👏)을 주고받는 실시간 픽셀 강의실",
+      "url": "https://aiedap-pixel-lecture.vercel.app",
+      "icon": "icons/aiedap-pixel-lecture.png",
+      "category": "live",
+      "tags": [
+        "실시간",
+        "강의"
+      ],
+      "updated": "2026-11-01"
+    },
+    {
+      "id": "animal-clash",
+      "title": "동물 친구 대격돌!",
+      "description": "혼자 또는 둘이 즐기는 동물 친구 대전",
+      "url": "https://animal-clash.vercel.app",
+      "icon": "icons/animal-clash.png",
+      "category": "play-3d",
+      "tags": [
+        "대전",
+        "둘이"
+      ],
+      "gate": "입장 코드",
+      "updated": "2026-10-05"
+    },
+    {
+      "id": "classroom-scoreboard",
+      "title": "수업 점수판",
+      "description": "수업과 활동을 위한 크고 선명한 웹 점수판",
+      "url": "https://classroom-scoreboard-silk.vercel.app",
+      "icon": "icons/classroom-scoreboard.svg",
+      "category": "tool",
+      "tags": [
+        "교실 도구"
+      ],
+      "updated": "2026-08-23"
+    },
+    {
+      "id": "stack-time",
+      "title": "STACK TIME",
+      "description": "스페이스바와 터치로 쓰는 스피드스택스 연습용 초시계",
+      "url": "https://temporary-flying-peridot-76nej0t.vercel.app",
+      "icon": "icons/stack-time.png",
+      "category": "tool",
+      "tags": [
+        "교실 도구",
+        "체육"
+      ],
+      "updated": "2026-08-31"
+    },
+    {
+      "id": "jingwang",
+      "title": "Gemini 퀴즈 메이트",
+      "description": "AI가 퀴즈를 만들어 주고, 학생은 PIN 번호로 들어와 함께 겨루는 교실 퀴즈",
+      "url": "https://jingwang.vercel.app",
+      "icon": "icons/jingwang.png",
+      "category": "tool",
+      "tags": [
+        "AI",
+        "퀴즈"
+      ],
+      "updated": "2025-11-30"
+    }
+  ],
+  "saved": "2026-12-15T16:57:23.306Z"
+}

@@ -1,0 +1,42 @@
+{
+  "year": 2027,
+  "title": "2027 과학",
+  "line": "내년, 과학 수업이 하나씩 열립니다.",
+  "areas": [
+    {
+      "id": "energy",
+      "name": "운동과 에너지"
+    },
+    {
+      "id": "matter",
+      "name": "물질"
+    },
+    {
+      "id": "life",
+      "name": "생명"
+    },
+    {
+      "id": "earth",
+      "name": "지구와 우주"
+    },
+    {
+      "id": "society",
+      "name": "과학과 사회"
+    }
+  ],
+  "items": [
+    {
+      "app": "god-hand-towering",
+      "area": "life"
+    },
+    {
+      "app": "sky-lab",
+      "area": "energy"
+    },
+    {
+      "app": "vivid-science-lab",
+      "area": "earth"
+    }
+  ],
+  "saved": "2026-12-15T16:57:23.306Z"
+}
