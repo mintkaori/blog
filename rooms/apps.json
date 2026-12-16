@@ -24,13 +24,13 @@
       "description": "병 속에 구름을 만들고, 높이를 올려 하늘의 구름을 관찰하는 초실감 가상 과학 실험실",
       "url": "https://vivid-science-lab.vercel.app",
       "icon": "icons/vivid-science-lab.png",
+      "scene": "scenes/vivid-science-lab-2.webp",
       "category": "lesson-game",
       "tags": [
         "과학",
         "5~6학년"
       ],
-      "updated": "2026-12-16",
-      "scene": "scenes/vivid-science-lab.webp"
+      "updated": "2026-12-16"
     },
     {
       "id": "santa-village",
@@ -268,5 +268,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-15T16:57:23.306Z"
+  "saved": "2026-12-16T10:55:51.700Z"
 }
