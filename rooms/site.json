@@ -40,6 +40,11 @@
         "label": "Tuilders",
         "handle": "@mintring125",
         "url": "https://tuilders.com/@mintring125"
+      },
+      {
+        "label": "Samport",
+        "handle": "전자명함",
+        "url": "https://samport.co.kr/mintkaori"
       }
     ]
   },
@@ -52,5 +57,5 @@
     "pretender",
     "eleven-heroes-kart"
   ],
-  "saved": "2026-12-18T22:59:37.553Z"
+  "saved": "2026-12-18T23:00:27.393Z"
 }
