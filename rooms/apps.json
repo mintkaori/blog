@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "vivid-shadow-lab",
+      "title": "Vivid 그림자 과학 실험실",
+      "description": "내 손 그림자로 빛을 겪어 보고, 그림자 공연을 여는 초실감 과학 실험실",
+      "url": "https://vivid-shadow-lab.mintring125.workers.dev",
+      "icon": "icons/vivid-shadow-lab.png",
+      "scene": "scenes/vivid-shadow-lab.webp",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "5~6학년"
+      ],
+      "updated": "2026-12-21"
+    },
+    {
       "id": "vivid-science-lab",
       "title": "Vivid 초실감 과학 실험실",
       "description": "병 속에 구름을 만들고, 높이를 올려 하늘의 구름을 관찰하는 초실감 가상 과학 실험실",
@@ -268,5 +282,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-18T22:59:08.265Z"
+  "saved": "2026-12-21T05:19:39.420Z"
 }

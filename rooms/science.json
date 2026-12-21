@@ -36,7 +36,11 @@
     {
       "app": "vivid-science-lab",
       "area": "earth"
+    },
+    {
+      "app": "vivid-shadow-lab",
+      "area": "energy"
     }
   ],
-  "saved": "2026-12-15T16:57:23.306Z"
+  "saved": "2026-12-21T05:19:39.420Z"
 }
