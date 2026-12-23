@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "slinky",
+      "title": "슬링키",
+      "description": "딱풀, 리코더, 교과서를 카메라로 비추면 이어 둔 활동이 열리는 교실 도구. 딱풀 찍어!",
+      "url": "https://gw1.kr/slinky",
+      "icon": "icons/slinky.png",
+      "scene": "scenes/slinky.webp",
+      "category": "tool",
+      "tags": [
+        "교실 도구",
+        "증강현실"
+      ],
+      "updated": "2026-12-24"
+    },
+    {
       "id": "vivid-shadow-lab",
       "title": "Vivid 그림자 과학 실험실",
       "description": "내 손 그림자로 빛을 겪어 보고, 그림자 공연을 여는 초실감 과학 실험실",
@@ -282,5 +296,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-21T05:19:39.420Z"
+  "saved": "2026-12-23T22:58:10.225Z"
 }
