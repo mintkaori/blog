@@ -15,7 +15,7 @@ export function storage({ repo, key, local }) {
     return raw ? r : r.json()
   }
   return {
-    async hello() { const r = await call(''); if (!r.permissions?.push) throw new Error(WHY[403]); return r.full_name },
+    async hello() { const r = await call(''); if (!r.permissions?.push) throw Object.assign(new Error(WHY[403]), { status: 403 }); return r.full_name },
     /** 지금 저장소에 있는 파일 목록 */
     async files() { const t = await call('/git/trees/main?recursive=1'); return t.tree.filter(f => f.type === 'blob').map(({ path, sha }) => ({ path, sha })) },
     text: async sha => (await call('/git/blobs/' + sha, { raw: true })).text(),

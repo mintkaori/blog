@@ -28,6 +28,11 @@ async function enter(key, keep) {
   const s = storage({ repo: site.repo, key, local: local || (server && via('gh')) }); await s.hello(); store = s; if (server) return admin(); if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) { localStorage.setItem(KEY, key); own(true); entrust(key) }
   $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : '열쇠 있음'; $('#key').disabled = local; await refresh(); offer()
 }
+let joining = null
+/** 저장해 둔 열쇠로 잇는다. 잇는 중이면 그것을 기다리고, 끊겼었으면 다시 잇는다 */
+const join = () => joining ??= enter(server ? '' : secret(), false).finally(() => { joining = null })
+/** 올릴 수 있나. 열쇠를 넣은 기기에서는 확인이 늦거나 인터넷이 끊겨도 다시 묻지 않고, 넣은 적이 없을 때만 묻는다 */
+const ready = async () => { if (!store && (server || secret())) { say('열쇠를 확인하는 중이에요'); await join() } if (!store) $('#key').click(); return !!store }
 // 관리자로 로그인했으면 열쇠 단추가 로그아웃이 된다
 async function admin() { const k = $('#key'); k.classList.replace('main', 'quiet'); k.textContent = '로그아웃'; k.onclick = async () => { await signOut(); location.reload() }; await refresh(); offer() }
 /** 열쇠가 있어도 나은이의 가족 기기일 수 있다. 글방과 놀이터에 고치기 단추를 보일지 처음 한 번만 묻는다 */
@@ -170,7 +175,7 @@ const risky = text => [[/01[016789][- .]?\d{3,4}[- .]?\d{4}/, '전화번호처�
 const work = async f => { if (busy) return; busy = true; arm(); try { await f() } catch (e) { say(e.message, true); if (e.status === 401) $('#key').click() } finally { busy = false; arm() } }
 async function confirmOpen(d, text) { const why = risky(text), box = [para(d.up ? '고친 내용이 바로 공개돼요.' : '올리면 누구나 볼 수 있어요.')]; if (kind() === 'post') box.push(para('학생 이름이나 얼굴처럼 알려지면 안 되는 것이 없는지 한 번만 더 봐 주세요.')); if (why.length) { const ul = document.createElement('ul'); ul.append(...why.map(w => Object.assign(document.createElement('li'), { textContent: w }))); box.push(ul) } return ask(d.title, '올리기', box) }
 $('#send').onclick = () => work(async () => {
-  if (!store) { $('#key').click(); return } const d = now
+  const d = now; if (!await ready()) return
   if (kind() === 'book') {
     if (!await confirmOpen(d, d.line + d.review)) return; say('올리는 중이에요'); const b = files.find(f => f.path === 'books.json'), latest = (await store.files()).find(f => f.path === 'books.json'); if (latest) shelf = JSON.parse(await store.text(latest.sha)); else if (!b) shelf = { books: [] }
     const id = d.up ? d.id.split('/')[1] : 'b' + Date.now().toString(36), book = Object.fromEntries(['title', 'author', 'publisher', 'line', 'review', 'read', 'rating', 'isbn', 'cover', 'spine', 'link', 'from'].map(k => [k, typeof d[k] === 'string' ? d[k].trim() : d[k]]).filter(([, v]) => v)); if (book.rating) book.rating = +book.rating
@@ -194,7 +199,7 @@ async function watch(sha, url, text, undo) {
 async function putBack(record) { say('되돌리는 중이에요'); const sha = await restore(store, record), url = `${site.base}${record.key}/`; remember({ sha, title: `‘${record.title}’ 글을`, what: '되살렸어요.', url }); await refresh(); await load(record.key); watch(sha, url, '되살렸어요.') }
 $('#away').onclick = $('#b-away').onclick = () => work(async () => {
   const d = now; if (!d.up) { if (!await ask('쓰던 글을 지울까요?', '지우기', [para('이 기기에 있던 글이 사라지고 되돌릴 수 없어요.', 'warn')])) return; await forget(d); $('#back').click(); return }
-  if (!store) { $('#key').click(); return }
+  if (!await ready()) return
   if (kind() === 'book') { if (!await ask('서재에서 이 책을 뺄까요?', '빼기', [para('쓴 글은 이 기기에 남겨 둘게요.')])) return; const f = (await store.files()).find(f => f.path === 'books.json'); shelf = JSON.parse(await store.text(f.sha)); shelf.books = shelf.books.filter(b => 'books/' + b.id !== d.id); const sha = await store.commit(`서재에서 뺌: ${d.title}`, new Map([['books.json', JSON.stringify(shelf, null, 2) + '\n']])); await keep({ ...d, id: fresh('books').id, up: false }); watch(sha, site.home + '#library', '책을 뺐어요.'); return }
   const title = posts.get(d.id)?.title || d.title; if (!await ask(`‘${title}’ 글을 지울까요?`, '지우기', [para('사이트에서 사라져요. 마음이 바뀌면 바로 되돌리거나, 나중에 목록의 ‘지운 글’에서 다시 꺼낼 수 있어요.'), ...(mine.has(d.id) ? [para('올리지 않은 고친 내용은 함께 사라져요.', 'warn')] : [])])) return
   say('지우는 중이에요'); const { sha, record } = await remove(store, d.id, title); remember({ sha, title: `‘${title}’ 글을`, what: '지웠어요.', hide: [d.id], undo: record }); await forget(d); $('#back').click(); await refresh(); watch(sha, '', '지웠어요.', record)
@@ -203,7 +208,7 @@ async function keep(d) { d.at = Date.now(); mine.set(d.id, d); await drafts.save
 
 // ---------- 시작 ----------
 for (const d of await drafts.all().catch(() => [])) mine.set(d.id, d); list()
-const begin = (key, keep) => enter(key, keep).then(jump).catch(e => say(e.message, true))
+const begin = () => join().then(jump).catch(e => say(e.message, true))
 if (shared) { say(`글쓰기는 <a href="${site.home.replace(/\/$/, '')}${site.base}write/">놀이터 주소</a>에서 열어 주세요.`, true, true); $('#key').hidden = true }
-else if (secret()) begin(secret(), false)
-else { const me = await session(); $('#admin-way').hidden = !me.ready && !me.admin; if (me.admin) { server = true; begin('', false) } else { jump(); say('처음 한 번만 이 기기에 열쇠를 넣으면 돼요.'); $('#key').classList.replace('quiet', 'main'); $('#key').textContent = '이 기기 등록' } }
+else if (secret()) begin()
+else { const me = await session(); $('#admin-way').hidden = !me.ready && !me.admin; if (me.admin) { server = true; begin() } else { jump(); say('처음 한 번만 이 기기에 열쇠를 넣으면 돼요.'); $('#key').classList.replace('quiet', 'main'); $('#key').textContent = '이 기기 등록' } }

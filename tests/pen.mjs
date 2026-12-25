@@ -15,7 +15,7 @@ async function device({ width = 1440, height = 900, store = {} } = {}) {
 const shot = async (page, name) => { if (out) { await page.waitForTimeout(350); await page.screenshot({ path: `${out}/${name}.png` }) } }
 const text = (page, s) => page.locator(s).textContent(), state = page => text(page, '#state')
 const fits = async page => assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false, '옆으로 넘치지 않는다 ' + page.url())
-const big = async (page, s) => { for (const e of await page.locator(s).all()) if (await e.isVisible()) { const b = await e.boundingBox(); assert(b.height >= 36 && b.width >= 36, `누르기 쉬운 크기: ${s} ${JSON.stringify(b)}`) } }
+const big = async (page, s) => { await page.waitForFunction(() => [...document.querySelectorAll('link[rel=stylesheet]')].every(l => l.sheet)); for (const e of await page.locator(s).all()) if (await e.isVisible()) { const b = await e.boundingBox(); assert(b.height >= 36 && b.width >= 36, `누르기 쉬운 크기: ${s} ${JSON.stringify(b)}`) } }
 const photo = { name: '눈사람.jpg', mimeType: 'image/jpeg', buffer: await sharp({ create: { width: 1600, height: 1200, channels: 3, background: '#7fb7d8' } }).jpeg().toBuffer() }
 
 try {
@@ -43,14 +43,14 @@ try {
     await page.goto(B + 'lesson/'); await page.waitForSelector('.pen-row .pen-new'); await shot(page, tag + 'board-empty'); await page.click('.pen-row .pen-new'); await page.waitForSelector('body.editing #post:not([hidden])'); assert.equal(await page.evaluate(() => document.activeElement.id), 'title', '제목부터 쓴다')
     // ---------- 쓰기: 제목, 한 줄, 본문, 사진 ----------
     await page.fill('#title', words); await page.fill('#summary', '한 줄 소개'); await page.fill('#body', '첫 문단입니다.'); await page.setInputFiles('#file', photo); await page.waitForFunction(() => document.querySelector('#body').value.includes('![')); await page.waitForTimeout(700); await fits(page); await shot(page, tag + 'editor')
-    await page.reload(); await page.waitForFunction(w => document.querySelector('#title').value === w, words) // 쓰다가 새로 읽어도 그 글이 다시 열린다
+    await page.reload(); await page.waitForFunction(w => document.querySelector('#title')?.value === w, words) // 쓰다가 새로 읽어도 그 글이 다시 열린다
     const before = hub.head(); await page.click('#send'); await page.waitForSelector('#sure[open]'); await shot(page, tag + 'confirm'); await page.click('#sure [value=yes]'); await page.waitForFunction(() => document.querySelector('#state').textContent.includes('1분쯤')); assert.notEqual(hub.head(), before); assert.match(hub.message(), new RegExp(`^수업성찰: ${words}`))
     assert(await page.evaluate(() => !document.querySelector('#send').disabled || document.querySelector('#send').textContent === '고친 것 올리기'), '기다리는 동안에도 쓸 수 있다')
     const key = [...hub.files().keys()].filter(f => /^posts\/lesson\/\d+\/post\.md$/.test(f)).at(-1).match(/lesson\/\d+/)[0]; assert([...hub.files().keys()].some(f => f.startsWith(`posts/${key}/p`) && f.endsWith('.webp')), '사진을 줄여 함께 올린다')
     // ---------- 바로 게시판으로 가도 알려 주고, 다 지어지면 저절로 나타난다 ----------
     await page.goto(B + 'lesson/'); await page.waitForSelector(`.list h3 a[href$="/${key}/"]`, { timeout: 15000 }); await page.waitForSelector('.pen-live:has-text("이제 모두에게 보여요")'); await page.waitForSelector('.list .pens'); await fits(page); await big(page, '.pens a, .pens button'); await shot(page, tag + 'board')
     // ---------- 고치기 ----------
-    await page.click('.list .pens a'); await page.waitForFunction(w => document.querySelector('#title').value === w, words); assert.equal(new URL(page.url()).hash, '#' + key); assert(await page.locator('#send').isDisabled(), '고친 것이 없으면 올릴 수 없다')
+    await page.click('.list .pens a'); await page.waitForFunction(w => document.querySelector('#title')?.value === w, words); assert.equal(new URL(page.url()).hash, '#' + key); assert(await page.locator('#send').isDisabled(), '고친 것이 없으면 올릴 수 없다')
     await page.fill('#title', words + ' 고침'); await page.waitForTimeout(650); await page.click('#send'); await page.click('#sure [value=yes]'); await page.waitForSelector('#state a', { timeout: 15000 }); await hub.idle()
     await page.goto(`${B}${key}/`); await page.waitForSelector('.post .pens'); assert.equal((await text(page, 'h1.title')).trim(), words + ' 고침'); assert.equal(await page.locator('.text img').count(), 1); await fits(page); await shot(page, tag + 'post')
     // ---------- 지우기: 그만두면 그대로, 지우면 게시판으로 가고 바로 숨는다. 되돌리기도 된다 ----------

@@ -12,27 +12,42 @@ const local = location.hostname === '127.0.0.1', shared = location.origin === si
 const today = () => { const d = new Date(); return [d.getFullYear(), String(d.getMonth() + 1).padStart(2, '0'), String(d.getDate()).padStart(2, '0')].join('-') }
 const nice = d => { const [y, m, n] = String(d).split('-').map(Number); return n ? `${m}월 ${n}일` : '' }
 const ALBUMS = ['그림', '만들기', '사진']
-let server = false, pub, fam, famOk = false, items = [], mine = new Map(), now = null, busy = false, likes = { all: { links: [] }, family: { links: [] } }, catalog = null
+let server = false, pub, fam, pubOk = false, famOk = false, items = [], mine = new Map(), now = null, busy = false, likes = { all: { links: [] }, family: { links: [] } }, catalog = null
 
 // ---------- 알림 ----------
 const say = (text, bad, html) => { const p = $('#state'); p.classList.toggle('bad', !!bad); html ? p.innerHTML = text : p.textContent = text }
 const para = (t, c) => Object.assign(document.createElement('p'), { textContent: t, className: c || '' })
 const ask = (title, yes, inside = []) => new Promise(done => { const d = $('#sure'); d.querySelector('h2').textContent = title; d.querySelector('[value=yes]').textContent = yes; d.querySelector('.why').replaceChildren(...inside); d.returnValue = ''; d.showModal(); d.onclose = () => done(d.returnValue === 'yes') })
 
-// ---------- 열쇠 ----------
+// ---------- 열쇠: 한 번 넣은 기기에서는 다시 묻지 않는다 ----------
+// 열쇠 창은 두 때에만 연다. 넣은 적이 없는 기기에서 올릴 때, 그리고 GitHub가 그 열쇠를 물리쳤을 때(401: 기간이 지났거나 지운 열쇠).
+// 확인이 늦거나 인터넷이 끊긴 것은 열쇠 탓이 아니므로 기다리거나 다시 잇는다.
 const KEY = 'mint-write-key', secret = () => local ? location.hash.slice(1) || sessionStorage.getItem(KEY) : localStorage.getItem(KEY)
+const can = who => who === 'all' ? pubOk : famOk, CANNOT = { all: '이 열쇠로는 ‘모두’에 올릴 수 없어요. 열쇠를 만들 때 blog도 골라야 해요.', family: '이 열쇠로는 ‘우리 가족만’ 저장소를 열 수 없어요. 열쇠를 만들 때 naeun-family도 골라 주세요.' }
+/** 이 열쇠로 쓸 수 있는 저장소인가. 고르지 않은 저장소면 false이고, 물리친 열쇠와 끊긴 인터넷은 그대로 던진다 */
+const writable = store => store.hello().then(() => true, e => { if (e.status === 403 || e.status === 404) return false; throw e })
 async function enter(key, keep) {
   const a = storage({ repo: site.repo, key, local: local ? '/gh' : server && via('gh') }), b = storage({ repo: site.family, key, local: local ? '/ghf' : server && via('ghf') })
-  await a.hello(); pub = a; fam = b; famOk = await b.hello().then(() => true, () => false)
-  if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) localStorage.setItem(KEY, key)
+  const [all, family] = await Promise.all([writable(a), writable(b)]); if (!all && !family) throw new Error('이 열쇠로는 올릴 수 없어요. 열쇠를 만들 때 blog와 naeun-family를 골라 주세요.')
+  pub = a; fam = b; pubOk = all; famOk = family
+  if (local) { sessionStorage.setItem(KEY, key); history.replaceState(null, '', location.pathname) } else if (keep) { localStorage.setItem(KEY, key); navigator.storage?.persist?.().catch(() => 0) }
   $('#key').classList.replace('main', 'quiet'); $('#key').textContent = local ? '내 컴퓨터' : server ? '로그아웃' : '열쇠 있음'; $('#key').disabled = local
   if (server) $('#key').onclick = async () => { await signOut(); location.reload() }
-  if (!famOk) { say('이 열쇠로는 ‘우리 가족만’ 저장소를 열 수 없어요. 열쇠를 만들 때 naeun-family도 골라 주세요.', true); likeWho = 'all' }
-  likeButtons(); await refresh()
+  if (!can(likeWho)) likeWho = famOk ? 'family' : 'all'
+  likeButtons(); if (now) whoButtons(); await refresh(); if (!famOk) say(CANNOT.family, true)
 }
+let joining = null
+/** 저장해 둔 열쇠(없으면 관리자 로그인)로 잇는다. 이미 이어졌으면 바로, 잇는 중이면 그것을 기다리고, 끊겼었으면 다시 잇는다. 둘 다 없는 기기면 false */
+const join = () => pub ? Promise.resolve(true) : joining ??= (async () => {
+  const key = secret()
+  if (key) try { say('열쇠를 확인하는 중이에요'); await enter(key, false); return true } catch (e) { if (e.status !== 401 || !await signedIn()) throw e }
+  else if (!await signedIn()) return false
+  server = true; await enter('', false); return true
+})().finally(() => { joining = null })
+const askKey = (why = '') => { $('#keys-note').textContent = why; $('#secret').value = ''; $('#forget').hidden = !localStorage.getItem(KEY); $('#keys').showModal() }
 $('#login').href = loginUrl()
 $('#make').href = `https://github.com/settings/personal-access-tokens/new?${new URLSearchParams({ name: '나은이의 놀이터', description: '나은이의 감상문과 그림 올리기', target_name: site.repo.split('/')[0], expires_in: '365', contents: 'write' })}`
-$('#key').onclick = () => { $('#keys-note').textContent = ''; $('#secret').value = ''; $('#forget').hidden = !localStorage.getItem(KEY); $('#keys').showModal() }
+$('#key').onclick = () => askKey()
 $('#keys [data-close]').onclick = () => $('#keys').close()
 $('#forget').onclick = () => { localStorage.removeItem(KEY); location.reload() }
 $('#keep').onclick = async () => { const key = $('#secret').value.trim(); if (!key) return; $('#keep').disabled = true; try { await enter(key, true); $('#secret').value = ''; $('#keys').close() } catch (e) { $('#keys-note').textContent = e.message } finally { $('#keep').disabled = false } }
@@ -43,7 +58,7 @@ async function refresh() {
   say('불러오는 중이에요'); const seen = new Map(); try { for (const i of await (await fetch(`${site.base}naeun/write/index.json?${Date.now()}`, { cache: 'no-store' })).json()) seen.set(i.sha, i) } catch {}
   const found = []
   for (const who of famOk ? ['all', 'family'] : ['all']) {
-    const w = WHERE[who], files = await w.store().files(); w.files = files
+    const w = WHERE[who], files = await w.store().files().catch(e => { if (can(who)) throw e; return [] }); w.files = files
     for (const f of files) {
       const m = f.path.match(new RegExp(`^${w.dir}(books|gallery)/(\\d+)/(post|item)\\.md$`)); if (!m) continue
       let head = seen.get(f.sha); if (!head) try { head = parse(await w.store().text(f.sha)) } catch { head = { title: '(읽지 못한 것)', date: '' } }
@@ -88,8 +103,9 @@ function show(d) {
 }
 for (const [kind, set] of Object.entries(FIELDS)) for (const [k, s] of Object.entries(set)) $(s).addEventListener('input', () => { if (now?.kind === kind) { now[k] = $(s).value; touch() } })
 $('#date').oninput = () => { if (now) { now.date = $('#date').value; touch() } }
-const whoButtons = () => { for (const b of $$('[data-who]')) { b.setAttribute('aria-pressed', b.dataset.who === now.who); b.disabled = b.dataset.who === 'family' && !famOk && !!pub } }
-for (const b of $$('[data-who]')) b.onclick = () => { if (!now) return; if (now.up && !now.from) now.from = now.who; now.who = b.dataset.who; whoButtons(); touch() } // 보는 사람을 바꾸면 올릴 때 옮긴다
+// 이 열쇠로 할 수 없는 쪽은 흐리게 두고, 누르면 까닭을 알려 준다
+const whoButtons = () => { for (const b of $$('[data-who]')) { b.setAttribute('aria-pressed', b.dataset.who === now.who); b.setAttribute('aria-disabled', !!pub && !can(b.dataset.who)) } }
+for (const b of $$('[data-who]')) b.onclick = () => { if (!now) return; if (pub && !can(b.dataset.who)) return say(CANNOT[b.dataset.who], true); if (now.up && !now.from) now.from = now.who; now.who = b.dataset.who; whoButtons(); touch() } // 보는 사람을 바꾸면 올릴 때 옮긴다
 const arm = () => { const ok = now && (now.kind === 'book' ? (now.book || now.title).trim() && now.body.trim() : now.pics.length && now.title.trim()); $('#send').disabled = busy || !ok }
 $('#back').onclick = () => { now = null; body.classList.remove('editing'); $('#home').hidden = false; $('#back').hidden = true; $('#book').hidden = $('#art').hidden = $('#who').hidden = true; arm(); list() }
 for (const b of $$('[data-new]')) b.onclick = () => { show(fresh(b.dataset.new)); $(b.dataset.new === 'book' ? '#query' : '#pics').focus() }
@@ -134,12 +150,13 @@ function albums() {
 
 // ---------- 올리기 ----------
 const risky = t => [[/01[016789][- .]?\d{3,4}[- .]?\d{4}/, '전화번호처럼 보이는 숫자가 있어요.'], [/\d{6}[- ]?[1-4]\d{6}/, '주민등록번호처럼 보이는 숫자가 있어요.'], [/[\w.+-]+@[\w-]+\.[a-z]{2,}/i, '메일 주소가 있어요.'], [/[가-힣](초등학교|중학교|고등학교)|[가-힣]{2,}초(?=$|[\s,.!?을를에의와과도])|\d+\s*학년\s*\d+\s*반|아파트|\d+\s*동\s*\d+\s*호|번지/, '학교 이름이나 사는 곳처럼 보이는 말이 있어요.']].filter(([re]) => re.test(t)).map(([, w]) => w)
-const work = async f => { if (busy) return; busy = true; arm(); try { await f() } catch (e) { say(e.message, true); if (e.status === 401) $('#key').click() } finally { busy = false; arm() } }
+const work = async f => { if (busy) return; busy = true; arm(); try { await f() } catch (e) { say(e.message, true); if (e.status === 401) server ? $('#key').click() : askKey(e.message) } finally { busy = false; arm() } }
 let watching
 async function watch(sha, url) { const me = watching = {}; for (let i = 0; i < 60; i++) { if (watching !== me) return; say('사이트에 거는 중이에요. 30초쯤 걸려요.'); await new Promise(r => setTimeout(r, 4000)); try { if ((await (await fetch(`${site.base}version.txt?${Date.now()}`, { cache: 'no-store' })).text()).trim() === sha && watching === me) return say(`걸었어요! <a href="${url}" target="_blank" rel="noopener">보러 가기</a>`, false, true) } catch {} } if (watching === me) say('올렸어요. 사이트에 보이기까지 조금 더 걸려요.') }
 const next = (w, folder) => 1 + Math.max(0, ...w.files.map(f => +(f.path.match(new RegExp(`^${w.dir}${folder}/(\\d+)/`)) || [])[1] || 0))
 $('#send').onclick = () => work(async () => {
-  if (!pub) { $('#key').click(); return } const d = now, w = WHERE[d.who], store = w.store(), folder = d.kind === 'book' ? 'books' : 'gallery'
+  const d = now; if (!await join()) return askKey(); if (!can(d.who)) return say(CANNOT[d.who], true)
+  const w = WHERE[d.who], store = w.store(), folder = d.kind === 'book' ? 'books' : 'gallery'
   const text = [d.title, d.summary, d.body || '', d.book || ''].join(' '), why = risky(text)
   if (d.who === 'all') { const box = [para('‘모두’로 올리면 누구나 볼 수 있어요.'), para('얼굴이 나온 사진, 학교 이름, 사는 곳이 없는지 어른과 함께 한 번 봐요.')]; if (why.length) { const ul = document.createElement('ul'); ul.append(...why.map(t => Object.assign(document.createElement('li'), { textContent: t }))); box.push(ul) } if (!await ask(d.title || d.book || '올리기', '모두에게 올리기', box)) return }
   say('올리는 중이에요'); w.files = await store.files()
@@ -187,18 +204,18 @@ function drawLikes() {
     say('빼는 중이에요'); const sha = await saveLikes(l.who, { del: l.url }, `좋아하는 것에서 뺌: ${l.title}`); drawLikes(); if (l.who === 'all') watch(sha, '/naeun/#toys'); else say('뺐어요.')
   })
   for (const b of ul.querySelectorAll('[data-move]')) b.onclick = () => work(async () => {
-    const l = rows[+b.dataset.move], to = l.who === 'all' ? 'family' : 'all'; if (to === 'family' && !famOk) return say('이 열쇠로는 ‘우리 가족만’ 저장소를 열 수 없어요.', true)
+    const l = rows[+b.dataset.move], to = l.who === 'all' ? 'family' : 'all'; for (const who of [l.who, to]) if (!can(who)) return say(CANNOT[who], true)
     if (to === 'all' && !await ask('모두에게 보일까요?', '모두에게 보이기', [para(`‘${l.title}’`, 'pick'), para('‘모두’로 바꾸면 누구나 볼 수 있어요.')])) return
     const { who, ...item } = l; say('옮기는 중이에요'); const sha = await saveLikes(to, { add: item }, `좋아하는 것: ${l.title}`); const sha2 = await saveLikes(who, { del: l.url }, `옮김: ${l.title}`); drawLikes(); watch(who === 'all' ? sha2 : sha, '/naeun/#toys')
   })
 }
-const likeButtons = () => { for (const b of $$('[data-like-who]')) { b.setAttribute('aria-pressed', b.dataset.likeWho === likeWho); b.disabled = b.dataset.likeWho === 'family' && !famOk && !!pub } }
-for (const b of $$('[data-like-who]')) b.onclick = () => { likeWho = b.dataset.likeWho; likeButtons() }
+const likeButtons = () => { for (const b of $$('[data-like-who]')) { b.setAttribute('aria-pressed', b.dataset.likeWho === likeWho); b.setAttribute('aria-disabled', !!pub && !can(b.dataset.likeWho)) } }
+for (const b of $$('[data-like-who]')) b.onclick = () => { if (pub && !can(b.dataset.likeWho)) return say(CANNOT[b.dataset.likeWho], true); likeWho = b.dataset.likeWho; likeButtons() }
 /** 유튜브가 아닌 곳은 이름을 직접 적는다 */
 const askName = async url => { const i = Object.assign(document.createElement('input'), { maxLength: 80, placeholder: '이름' }); i.setAttribute('aria-label', '이름'); i.onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); $('#sure').close('yes') } }; setTimeout(() => i.focus(), 50); return await ask('이름을 적어 주세요', '담기', [para(url, 'tip'), i]) ? i.value.trim() : '' }
 $('#like-add').onsubmit = e => { e.preventDefault(); work(async () => {
-  if (!pub) { $('#key').click(); return } const address = $('#like-url').value.trim(); if (!address) return $('#like-url').focus()
-  if (likeWho === 'family' && !famOk) { likeWho = 'all'; likeButtons() } say('알아보는 중이에요')
+  const address = $('#like-url').value.trim(); if (!address) return $('#like-url').focus()
+  if (!await join()) return askKey(); say('알아보는 중이에요')
   const r = await fetch(`/api/link?${new URLSearchParams({ url: address })}`, { headers: local ? { 'x-write-key': secret() } : {} }), d = await r.json().catch(() => ({ error: '지금은 알아 올 수 없어요. 잠시 뒤에 다시 해 봐요.' })); if (d.error) throw new Error(d.error)
   const title = d.title || await askName(d.url); if (!title) return say('')
   const item = { kind: d.kind, title, url: d.url, ...(d.image ? { image: d.image } : {}), ...(d.by ? { by: d.by } : {}), date: today() }
@@ -210,7 +227,7 @@ $('#like-add').onsubmit = e => { e.preventDefault(); work(async () => {
 // ---------- 놀이 상자: 민트쌤이 만든 앱을 눌러 넣고 뺀다 ----------
 async function toys() {
   catalog ??= await fetch('/naeun/apps.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-  const part = $('#toys-part'), ul = $('#my-toys'); part.hidden = !catalog?.apps?.length || !pub; if (part.hidden) return
+  const part = $('#toys-part'), ul = $('#my-toys'); part.hidden = !catalog?.apps?.length || !pubOk; if (part.hidden) return
   const on = chosen(); ul.innerHTML = catalog.apps.map(a => `<li><button type="button" data-toy="${esc(a.id)}" aria-pressed="${on.includes(a.id)}"><img src="${esc(a.icon)}" alt="" width="52" height="52" loading="lazy"><span>${esc(a.title)}</span></button></li>`).join('')
   for (const b of ul.querySelectorAll('[data-toy]')) b.onclick = () => { const id = b.dataset.toy, list = chosen(); wantToys = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; b.setAttribute('aria-pressed', wantToys.includes(id)); queueToys() }
 }
@@ -222,5 +239,9 @@ const queueToys = () => { clearTimeout(toyTimer); say('놀이 상자를 바꾸�
 for (const d of await drafts.all().catch(() => [])) if (/^(naeun-|all\/|family\/)/.test(d.id)) mine.set(d.id, d)
 list()
 if (shared) { say(`글쓰기는 <a href="${site.home}naeun/write/">놀이터 주소</a>에서 열어 주세요.`, true, true); $('#key').hidden = true }
-else if (await signedIn()) { server = true; enter('', false).catch(e => say(e.message, true)) }
-else if (secret()) enter(secret(), false).catch(e => say(e.message, true)); else { say(`<a href="${esc(loginUrl())}">어른이 관리자로 로그인</a>하거나, 처음 한 번만 열쇠를 넣어 주세요.`, false, true); $('#key').classList.replace('quiet', 'main') }
+else {
+  const begin = () => join().then(ok => { if (ok) return; say(`<a href="${esc(loginUrl())}">어른이 관리자로 로그인</a>하거나, 처음 한 번만 열쇠를 넣어 주세요.`, false, true); $('#key').classList.replace('quiet', 'main') }, e => say(e.message, true))
+  if (secret()) $('#key').textContent = '열쇠 있음'; begin()
+  // 끊겼던 인터넷이 돌아오거나 이 화면으로 돌아오면 저절로 다시 잇는다
+  for (const type of ['online', 'visibilitychange']) addEventListener(type, () => { if (!document.hidden && !pub && !busy && secret()) begin() })
+}

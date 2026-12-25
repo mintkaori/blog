@@ -58,7 +58,7 @@ form ::placeholder { color: #a39dbb; opacity: 1 }
 
 .who { position: fixed; left: 0; right: 0; bottom: 0; z-index: 3; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 10px; padding: 12px 16px max(12px, env(safe-area-inset-bottom)); background: #fffdfbf2; box-shadow: 0 -4px 18px #2f274714 }
 .who > span { font-weight: 760 }
-.who [data-who] { min-height: 46px; padding: 0 18px; border-radius: 99px; background: var(--wash); font-weight: 700 } .who [aria-pressed=true] { background: var(--ink); color: #fff } .who [data-who]:disabled { opacity: .45; cursor: default }
+.who [data-who] { min-height: 46px; padding: 0 18px; border-radius: 99px; background: var(--wash); font-weight: 700 } .who [aria-pressed=true] { background: var(--ink); color: #fff } .who [data-who][aria-disabled=true] { opacity: .45; cursor: default }
 .who label { display: flex; align-items: center; gap: 6px; color: var(--soft); font-size: 15px } .who input { border: 0; background: var(--wash); border-radius: 12px; padding: 8px 10px }
 
 dialog { width: min(540px, 100% - 32px); padding: 30px clamp(22px, 5vw, 40px); border: 0; border-radius: 28px; color: var(--ink) } dialog::backdrop { background: #2f274799 }
@@ -80,7 +80,7 @@ dialog .row { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 6p
 .like-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px }
 .seg { display: inline-flex; gap: 4px; padding: 4px; border-radius: 99px; background: var(--paper) }
 .seg button { min-height: 40px; padding: 0 16px; border-radius: 99px; color: var(--soft); font-weight: 680 }
-.seg [aria-pressed=true] { background: var(--ink); color: #fff } .seg button:disabled { opacity: .45; cursor: default }
+.seg [aria-pressed=true] { background: var(--ink); color: #fff } .seg button[aria-disabled=true] { opacity: .45; cursor: default }
 .likes { display: grid; gap: 6px; margin-top: 12px }
 .likes li { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 4px; align-items: center }
 .likes a { display: flex; align-items: center; gap: 12px; min-width: 0; min-height: 64px; padding: 8px 14px 8px 8px; border-radius: 18px; background: var(--paper); text-decoration: none }
