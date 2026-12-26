@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "udada",
+      "title": "딱! 우다다",
+      "description": "바닥에 놓고 두 손가락으로 걷는 리듬 게임. 쉬는 시간이나 방과 후 짬이 날 때 한 곡씩",
+      "url": "https://udada-walk.vercel.app",
+      "icon": "icons/udada.png",
+      "scene": "scenes/udada.webp",
+      "category": "play-3d",
+      "tags": [
+        "리듬",
+        "두 손가락"
+      ],
+      "updated": "2026-12-26"
+    },
+    {
       "id": "pretender2",
       "title": "프리텐더 2",
       "description": "AI의 탈을 쓰고, 정답일 확률이 가장 높은 답을 골라 대답하는 수학 파티게임",
@@ -324,5 +338,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-26T02:42:31.969Z"
+  "saved": "2026-12-26T14:42:19.460Z"
 }
