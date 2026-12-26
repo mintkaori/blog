@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "pretender2",
+      "title": "프리텐더 2",
+      "description": "AI의 탈을 쓰고, 정답일 확률이 가장 높은 답을 골라 대답하는 수학 파티게임. 분수와 소수의 크기를 비교해요",
+      "url": "https://pretender2-production.up.railway.app",
+      "icon": "icons/pretender2.png",
+      "scene": "scenes/pretender2.webp",
+      "category": "lesson-game",
+      "tags": [
+        "수학",
+        "3~6학년"
+      ],
+      "updated": "2026-12-26"
+    },
+    {
       "id": "vivid-volt-village",
       "title": "Vivid 전기 실험실",
       "description": "과학자의 눈으로 보이지 않는 전기를 보고, 역사 속 첫 불을 켜는 초실감 과학 실험실",
@@ -310,5 +324,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-26T01:02:37.614Z"
+  "saved": "2026-12-26T01:06:53.221Z"
 }
