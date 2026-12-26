@@ -40,7 +40,11 @@
     {
       "app": "vivid-shadow-lab",
       "area": "energy"
+    },
+    {
+      "app": "vivid-volt-village",
+      "area": "energy"
     }
   ],
-  "saved": "2026-12-21T05:19:39.420Z"
+  "saved": "2026-12-26T01:02:37.614Z"
 }

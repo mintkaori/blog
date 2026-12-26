@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "vivid-volt-village",
+      "title": "Vivid 전기 실험실",
+      "description": "과학자의 눈으로 보이지 않는 전기를 보고, 역사 속 첫 불을 켜는 초실감 과학 실험실",
+      "url": "https://vivid-volt-village.vercel.app",
+      "icon": "icons/vivid-volt-village.png",
+      "scene": "scenes/vivid-volt-village.webp",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "5~6학년"
+      ],
+      "updated": "2026-12-26"
+    },
+    {
       "id": "slinky",
       "title": "슬링키",
       "description": "딱풀, 리코더, 교과서를 카메라로 비추면 이어 둔 활동이 열리는 교실 도구. 딱풀 찍어!",
@@ -296,5 +310,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-23T22:58:10.225Z"
+  "saved": "2026-12-26T01:02:37.614Z"
 }
