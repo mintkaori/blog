@@ -23,7 +23,7 @@
       "title": "프리텐더 2",
       "description": "AI의 탈을 쓰고, 정답일 확률이 가장 높은 답을 골라 대답하는 수학 파티게임",
       "url": "https://pretender2-production.up.railway.app",
-      "icon": "icons/pretender2.png",
+      "icon": "icons/pretender2-2.png",
       "scene": "scenes/pretender2.webp",
       "category": "lesson-game",
       "tags": [
@@ -324,5 +324,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-26T01:08:48.965Z"
+  "saved": "2026-12-26T01:30:57.529Z"
 }
