@@ -37,7 +37,7 @@
       "title": "Vivid 전기 실험실",
       "description": "과학자의 눈으로 보이지 않는 전기를 보고, 역사 속 첫 불을 켜는 초실감 과학 실험실",
       "url": "https://vivid-volt-village.vercel.app",
-      "icon": "icons/vivid-volt-village.png",
+      "icon": "icons/vivid-volt-village-2.png",
       "scene": "scenes/vivid-volt-village.webp",
       "category": "lesson-game",
       "tags": [
@@ -324,5 +324,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-26T01:30:57.529Z"
+  "saved": "2026-12-26T02:42:31.969Z"
 }
