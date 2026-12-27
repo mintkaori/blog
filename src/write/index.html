@@ -61,19 +61,22 @@
 <dialog id="keys">
   <form method="dialog">
     <h2>이 기기 등록하기</h2>
-    <p>GitHub에서 만든 열쇠를 한 번만 넣으면, 이 기기에서는 글방과 놀이터를 그 자리에서 쓰고 고칠 수 있어요.</p>
+    <p>GitHub 열쇠를 한 번만 넣으면, 이 기기에서는 글방과 놀이터를 그 자리에서 쓰고 고칠 수 있어요.</p>
     <p id="admin-way" hidden><a id="login">관리자로 로그인</a>하면 열쇠 없이도 쓸 수 있어요.</p>
+    <input type="text" name="username" value="민트쌤 열쇠" autocomplete="username" readonly hidden>
+    <input type="password" id="secret" placeholder="여기에 열쇠를 붙여 넣어요" aria-label="GitHub 열쇠" autocomplete="current-password" spellcheck="false">
+    <p id="keys-note" class="warn" role="alert"></p>
+    <p id="recall" hidden><button type="button" class="quiet">브라우저에 저장해 둔 열쇠 쓰기</button></p>
+    <details>
+    <summary>열쇠가 없으면 만들기</summary>
     <ol>
       <li><a id="make" target="_blank" rel="noopener">열쇠 만들기</a>를 눌러 GitHub에 로그인해요.</li>
       <li><b>Repository access</b>에서 <b>Only select repositories</b>를 누르고 <b>blog</b>와 <b>mint-workshop</b>(작업 중 공방)을 골라요.</li>
-      <li>맨 아래 <b>Generate token</b>을 누르고, 나온 글자를 복사해 여기에 붙여 넣어요.</li>
+      <li>맨 아래 <b>Generate token</b>을 누르고, 나온 글자를 복사해 위의 칸에 붙여 넣어요.</li>
     </ol>
-    <input type="text" name="username" value="민트쌤 열쇠" autocomplete="username" readonly hidden>
-    <input type="password" id="secret" placeholder="github_pat_…" aria-label="GitHub 열쇠" autocomplete="current-password" spellcheck="false">
-    <p id="recall" hidden><button type="button" class="quiet">브라우저에 저장해 둔 열쇠 쓰기</button></p>
+    </details>
     <p class="tip">열쇠는 이 브라우저에만 남고, 고른 저장소를 읽고 쓸 때만 GitHub에 보내요. 넣은 뒤 브라우저가 비밀번호로 저장할지 물으면, 저장해 두었다가 다른 기기에서 골라 넣을 수 있어요. 여럿이 쓰는 컴퓨터에는 넣지 마세요.</p>
     <label class="check" hidden><input type="checkbox" id="owner"> 글방과 놀이터 화면에 고치기 단추 보이기</label>
-    <p id="keys-note" class="warn" role="alert"></p>
     <div class="row"><button type="button" id="forget" class="quiet">열쇠 지우기</button><button type="button" class="quiet" data-close>닫기</button><button type="button" id="keep" class="main">넣기</button></div>
   </form>
 </dialog>

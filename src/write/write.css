@@ -75,3 +75,4 @@ dialog a { color: var(--mint); font-weight: 700 }
 #state button { min-height: 32px; padding: 0 10px; border-radius: 9px; color: var(--mint); font-weight: 720 } #state button:hover { background: var(--wash) }
 .check { display: flex; align-items: center; gap: 10px } .check input { width: 20px; min-height: 20px; accent-color: var(--mint) }
 #recall .quiet { padding: 0 14px; background: var(--wash); color: var(--ink) }
+#secret { border: 2px solid var(--mint); background: #fff } #keys summary { min-height: 40px; align-content: center; font-weight: 700; cursor: pointer } #keys details[open] summary { margin-bottom: 8px }
