@@ -99,6 +99,7 @@ ${body}
 </main>
 ${foot}
 ${AI_NOTE}
+<script src="${base}%%GUARD%%"></script>
 </body>
 </html>
 `
@@ -152,9 +153,9 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   const linked = (code, own = deskStamp) => code.replace(/(from|import\()\s*'(\.{1,2}\/[\w./-]+\.js)'/g, (_, how, path) => `${how}${how === 'from' ? ' ' : ''}'${path}?${path.startsWith('./') ? own : deskStamp}'`)
 
   // ---------- 모습과 움직임 ----------
-  const css = `@font-face{font-family:MintGarden;src:url('${base}${main.file}') format('woff2');font-weight:45 930;font-display:swap;unicode-range:${main.range}}\n` + (await readFile(at('src/style.css'), 'utf8')).replaceAll('%%BASE%%', base), js = await readFile(at('src/site.js'), 'utf8')
-  const cssFile = `style-${hash(css)}.css`, jsFile = `site-${hash(js)}.js`; await writeFile(join(dist, cssFile), css); await writeFile(join(dist, jsFile), js)
-  for (const [file, html] of pages) { await mkdir(join(dist, file, '..'), { recursive: true }); await writeFile(join(dist, file), html.replace('%%STYLE%%', `<link rel="preload" as="font" type="font/woff2" href="${base}${main.file}" crossorigin>\n<link rel="stylesheet" href="${base}${cssFile}">`).replace('%%SCRIPT%%', jsFile).replace('%%PEN%%', deskStamp)) }
+  const css = `@font-face{font-family:MintGarden;src:url('${base}${main.file}') format('woff2');font-weight:45 930;font-display:swap;unicode-range:${main.range}}\n` + (await readFile(at('src/style.css'), 'utf8')).replaceAll('%%BASE%%', base), js = await readFile(at('src/site.js'), 'utf8'), guard = await readFile(at('src/guard.js'), 'utf8')
+  const cssFile = `style-${hash(css)}.css`, jsFile = `site-${hash(js)}.js`, guardFile = `guard-${hash(guard)}.js`; await writeFile(join(dist, cssFile), css); await writeFile(join(dist, jsFile), js); await writeFile(join(dist, guardFile), guard)
+  for (const [file, html] of pages) { await mkdir(join(dist, file, '..'), { recursive: true }); await writeFile(join(dist, file), html.replace('%%STYLE%%', `<link rel="preload" as="font" type="font/woff2" href="${base}${main.file}" crossorigin>\n<link rel="stylesheet" href="${base}${cssFile}">`).replace('%%SCRIPT%%', jsFile).replace('%%GUARD%%', guardFile).replace('%%PEN%%', deskStamp)) }
 
   // ---------- 그림, 새 글 소식 ----------
   await copyFile(at('src/sprout.svg'), join(dist, 'sprout.svg')); await copyFile(at('src/icon.svg'), join(dist, 'icon.svg')); await copyFile(at('font/OFL.txt'), join(dist, 'OFL.txt')); await sharp(at('src/icon.svg'), { density: 300 }).resize(180).flatten({ background: '#fff' }).png().toFile(join(dist, 'icon.png'))
