@@ -9,7 +9,8 @@ export const secret = () => get(KEY)
 /** 민트쌤 기기인가: true, 아니라고 했으면 false, 아직 묻지 않았으면 null */
 export const owner = () => ({ 1: true, 0: false })[get(OWNER)] ?? null
 export const own = on => localStorage.setItem(OWNER, on ? '1' : '0')
-export function forget() { localStorage.removeItem(KEY); localStorage.removeItem(OWNER) }
+/** 이 기기를 잊는다. 작업 중 공방을 다시 열 때 먼저 보이려고 남겨 둔 목록도 지운다 */
+export function forget() { for (const name of [KEY, OWNER, 'mint-making']) localStorage.removeItem(name) }
 
 /** 글방 저장소와 이어진 것. 열쇠가 없으면 관리자 로그인을 쓰고, 그것도 없으면 null */
 export async function connect(repo) {
