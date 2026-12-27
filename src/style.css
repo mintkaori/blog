@@ -64,6 +64,8 @@ img, video { display: block; max-width: 100%; height: auto }
 .latest time { color: var(--soft); white-space: nowrap; font-size: .86em }
 .none { color: var(--soft) }
 
+.whole { display: inline-block }
+
 /* 게시판 */
 :is(.board, .post, .lost) main { padding: clamp(50px, 11svh, 124px) var(--side) 0 }
 .board .big { font-size: clamp(60px, 9.6vw, 150px) }
