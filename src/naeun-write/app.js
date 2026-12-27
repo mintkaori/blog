@@ -66,7 +66,7 @@ async function refresh() {
     }
   }
   for (const who of famOk ? ['all', 'family'] : ['all']) { const w = WHERE[who], f = w.files.find(x => x.path === LIKES[who]); try { likes[who] = f ? clean(JSON.parse(await w.store().text(f.sha))) : { links: [] } } catch { likes[who] = { links: [] } } }
-  items = found.sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n); say(''); list(); drawLikes(); toys()
+  items = found.sort((a, b) => b.date.localeCompare(a.date) || b.n - a.n); say(''); list(); drawLikes(); allApps().then(c => { catalog = c || catalog; toys() })
 }
 function list() {
   for (const [kind, ul] of [['book', '#my-books'], ['art', '#my-art']]) {
@@ -224,16 +224,26 @@ $('#like-add').onsubmit = e => { e.preventDefault(); work(async () => {
   if (likeWho === 'all') watch(sha, '/naeun/#toys'); else say(`담았어요! <a href="/naeun/#toys" target="_blank" rel="noopener">보러 가기</a>`, false, true)
 }) }
 
-// ---------- 놀이 상자: 민트쌤이 만든 앱을 눌러 넣고 뺀다 ----------
-async function toys() {
-  catalog ??= await fetch('/naeun/apps.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null)
-  const part = $('#toys-part'), ul = $('#my-toys'); part.hidden = !catalog?.apps?.length || !pubOk; if (part.hidden) return
-  const on = chosen(); ul.innerHTML = catalog.apps.map(a => `<li><button type="button" data-toy="${esc(a.id)}" aria-pressed="${on.includes(a.id)}"><img src="${esc(a.icon)}" alt="" width="52" height="52" loading="lazy"><span>${esc(a.title)}</span></button></li>`).join('')
-  for (const b of ul.querySelectorAll('[data-toy]')) b.onclick = () => { const id = b.dataset.toy, list = chosen(); wantToys = list.includes(id) ? list.filter(x => x !== id) : [...list, id]; b.setAttribute('aria-pressed', wantToys.includes(id)); queueToys() }
+// ---------- 놀이 상자: 민트쌤이 만든 앱을 눌러 넣고 뺀다. 새로 나온 앱은 저절로 들어 있다(likes.js의 toyBox) ----------
+/** 고를 수 있는 앱: 놀이터를 배포할 때 적은 목록(apps.json)과, 배포하지 않고 사이트에서 고친 목록(rooms.json) 가운데 새것 */
+async function allApps() {
+  const get = u => fetch(u, { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null), time = d => Date.parse(d?.saved) || 0
+  const [baked, rooms] = await Promise.all([get('/naeun/apps.json'), get(site.base + 'rooms.json')]); if (!baked?.apps?.length) return null
+  const apps = time(rooms?.apps) > time(baked) ? rooms.apps.apps.map(a => ({ id: a.id, title: a.title, icon: a.iconUrl || `/icons/${a.id}.webp` })) : baked.apps, ids = apps.map(a => a.id)
+  return { apps, ids, first: { toys: baked.chosen || [], seen: baked.seen } }
 }
-let wantToys = null, toyTimer
-const chosen = () => (wantToys || likes.all.toys || catalog?.chosen || []).filter(id => catalog?.apps.some(a => a.id === id))
-const queueToys = () => { clearTimeout(toyTimer); say('놀이 상자를 바꾸고 있어요'); toyTimer = setTimeout(() => { if (busy) return queueToys(); work(async () => { const send = wantToys; if (!send) return; const sha = await saveLikes('all', { toys: send }, '놀이 상자를 바꿈'); if (wantToys === send) wantToys = null; toys(); watch(sha, '/naeun/#toys') }) }, 1200) }
+function toys() {
+  const part = $('#toys-part'), ul = $('#my-toys'); part.hidden = !catalog || !pubOk; if (part.hidden) return
+  const on = chosen(); ul.innerHTML = catalog.apps.map(a => `<li><button type="button" data-toy="${esc(a.id)}" aria-pressed="${on.includes(a.id)}"><img src="${esc(a.icon)}" alt="" width="52" height="52" loading="lazy"><span>${esc(a.title)}</span></button></li>`).join('')
+  for (const b of ul.querySelectorAll('[data-toy]')) b.onclick = () => { const put = b.getAttribute('aria-pressed') !== 'true'; turned.set(b.dataset.toy, put); b.setAttribute('aria-pressed', put); queueToys() }
+}
+const turned = new Map(), change = turn => ({ turn, apps: catalog.ids, first: catalog.first }), chosen = () => apply(likes.all, change(turned)).toys // turned: 눌렀지만 아직 올리지 않은 것
+let toyTimer
+const queueToys = () => { clearTimeout(toyTimer); say('놀이 상자를 바꾸고 있어요'); toyTimer = setTimeout(() => { if (busy) return queueToys(); work(async () => {
+  const sent = new Map(turned); if (!sent.size) return; const sha = await saveLikes('all', change(sent), '놀이 상자를 바꿈')
+  for (const [id, put] of sent) if (turned.get(id) === put) turned.delete(id)
+  toys(); watch(sha, '/naeun/#toys')
+}) }, 1200) }
 
 // ---------- 시작 ----------
 for (const d of await drafts.all().catch(() => [])) if (/^(naeun-|all\/|family\/)/.test(d.id)) mine.set(d.id, d)

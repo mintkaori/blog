@@ -1,5 +1,6 @@
 // npm run test:pen : 나은이의 글쓰기. 한 번 인증한 휴대전화는 올릴 때 열쇠를 다시 묻지 않는지 실제 크롬으로 해 본다(GitHub는 가짜).
 // 열쇠 창은 두 경우에만 뜬다: 열쇠를 넣은 적이 없는 기기, 그리고 GitHub가 그 열쇠를 물리쳤을 때(기간이 지났거나 지운 열쇠).
+// 놀이 상자에는 새로 나온 앱이 저절로 들어 있고, 뺀 앱은 빠진 채로 남는지도 본다.
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
@@ -10,11 +11,11 @@ import { world } from './hub.mjs'
 const { repo: BLOG, family: FAMILY } = JSON.parse(readFileSync(new URL('../site.json', import.meta.url), 'utf8')), KEY = 'github_pat_TEST', OPEN = { 'access-control-allow-origin': '*' }
 const sha = b => createHash('sha1').update(b).digest('hex'), wait = ms => new Promise(r => setTimeout(r, ms))
 
-/** 가짜 GitHub: 저장소 둘. can은 이 열쇠로 쓸 수 있는 저장소, slow는 답이 늦는 만큼(ms), down은 인터넷이 끊긴 동안 */
-function github({ can = [BLOG, FAMILY], slow = 0, down = false, key = KEY } = {}) {
+/** 가짜 GitHub: 저장소 둘. can은 이 열쇠로 쓸 수 있는 저장소, slow는 답이 늦는 만큼(ms), down은 인터넷이 끊긴 동안, files는 글방 저장소에 처음부터 있는 파일 */
+function github({ can = [BLOG, FAMILY], slow = 0, down = false, key = KEY, files = {} } = {}) {
   const blobs = new Map(), hub = { can, slow, down, key, repos: new Map(), calls: 0 }
   const put = b => { const s = sha(b); blobs.set(s, b); return s }, tree = files => { const s = sha(Buffer.from(JSON.stringify([...files]))); trees.set(s, files); return s }, trees = new Map(), commits = new Map()
-  for (const name of [BLOG, FAMILY]) { const at = tree(new Map()), c = sha(Buffer.from(name)); commits.set(c, at); hub.repos.set(name, c) }
+  for (const name of [BLOG, FAMILY]) { const at = tree(new Map(name === BLOG ? Object.entries(files).map(([path, text]) => [path, put(Buffer.from(text))]) : [])), c = sha(Buffer.from(name)); commits.set(c, at); hub.repos.set(name, c) }
   hub.files = name => trees.get(commits.get(hub.repos.get(name))); hub.read = (name, path) => blobs.get(hub.files(name).get(path))
   hub.answer = async route => {
     const r = route.request(), url = new URL(r.url()), J = (d, status = 200) => route.fulfill({ status, contentType: 'application/json', headers: OPEN, body: JSON.stringify(d) })
@@ -86,6 +87,19 @@ const cases = {
     const hub = github(), page = await phone(hub); await page.goto(PAGE); await like(page); await page.waitForSelector('#keys[open]'); assert.equal(hub.calls, 0)
     await page.fill('#secret', KEY); await page.tap('#keep'); await page.waitForSelector('#keys:not([open])', { state: 'attached' }); await page.tap('#like-add .main'); await state(page, '담았어요')
     await page.goto(PAGE); await like(page); await state(page, '담았어요'); assert.equal(await asked(page), 1, '한 번 넣으면 다시 묻지 않는다'); return page
+  },
+  async '새로 나온 앱은 놀이 상자에 들어 있고, 뺀 앱은 빠진 채로 남기'() {
+    const hub = github({ files: { 'naeun/likes.json': JSON.stringify({ toys: ['b', 'a'], links: [] }) } }), app = id => ({ id, title: id + ' 앱' }), kept = () => JSON.parse(hub.read(BLOG, 'naeun/likes.json').toString())
+    const open = async (saved, ids) => {
+      const page = await phone(hub, KEY); await page.route('**/naeun/apps.json', r => r.fulfill({ json: { saved: '2026-12-25T00:00:00.000Z', chosen: ['a'], seen: ['a', 'b', 'c'], apps: ['a', 'b', 'c'].map(id => ({ ...app(id), icon: `/icons/${id}.webp` })) } }))
+      await page.route('**/rooms.json', r => r.fulfill({ json: { apps: { saved, apps: ids.map(id => id === 'new2' ? { ...app(id), iconUrl: '/blog/rooms/icons/new2.webp' } : app(id)) } } })); await page.goto(PAGE); await page.waitForSelector('#my-toys [data-toy]'); return page
+    }
+    const on = page => page.$$eval('#my-toys [aria-pressed=true]', all => all.map(b => b.dataset.toy)), late = ['2026-12-27T00:00:00.000Z', ['new2', 'new1', 'a', 'b', 'c']]
+    const old = await open('2026-12-24T00:00:00.000Z', ['a']), page = await open(...late); assert.deepEqual(await on(old), ['a', 'b'], '배포한 목록이 더 새것이면 그것을 쓴다')
+    assert.deepEqual(await on(page), ['new2', 'new1', 'a', 'b'], '배포한 뒤에 올린 앱도 목록에 있고 들어 있다'); assert.equal(await page.getAttribute('[data-toy=new2] img', 'src'), '/blog/rooms/icons/new2.webp'); assert.equal(await page.getAttribute('[data-toy=new1] img', 'src'), '/icons/new1.webp')
+    await page.tap('[data-toy=new1]'); await state(page, '거는 중'); assert.deepEqual(kept(), { toys: ['new2', 'b', 'a'], seen: ['a', 'b', 'c', 'new2', 'new1'], links: [] })
+    await old.tap('[data-toy=c]'); await state(old, '거는 중'); assert.deepEqual(kept().toys, ['new2', 'b', 'a', 'c'], '새 앱을 모르는 화면에서 눌러도 새 앱이 빠지지 않는다')
+    const again = await open(...late); assert.deepEqual(await on(again), ['new2', 'a', 'b', 'c'], '뺀 앱은 빠진 채로 남는다'); await again.tap('[data-toy=new1]'); await state(again, '거는 중'); assert.deepEqual(kept().toys, ['new2', 'b', 'a', 'c', 'new1']); return page
   },
 }
 try {
