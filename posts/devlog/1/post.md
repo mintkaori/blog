@@ -1,12 +1,14 @@
 ---
 제목: 딱! 우다다 개발후기: 게임 소리를 GPT 플러그인(Sound)에게 맡겨 보니
 날짜: 2026-12-27
-요약: 음악은 비겼고, 효과음은 내 컴퓨터가, 목소리는 Fish Audio가 GPT보다 나았습니다. 게임에 쓸 소리를 만들어 재고 들어 봤습니다.
+요약: 평소 쓰던 도구 대신, 이번 게임의 배경음악과 효과음, 목소리는 일부러 GPT 플러그인으로 만들어 보았습니다.
 ---
 
-ChatGPT에 소리를 만드는 기능이 생겼습니다. 얼마나 쓸 만한지 궁금해서, 리듬 게임 [딱! 우다다](https://gw1.kr/udada)를 만들며 음악과 효과음, 목소리를 세 AI에게 맡겨 봤습니다. 딱! 우다다는 휴대폰과 태블릿 전용 게임으로, 기기를 바닥에 놓고 손가락 두 개로 걷는 동작으로 합니다.
+평소 소리가 필요할 때는 내 컴퓨터에서 도는 [Stable Audio 3](https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models)와 Fish Audio의 무료 크레딧을 씁니다. 그런데 ChatGPT에 소리를 만드는 플러그인이 생겼습니다. 얼마나 쓸 만한지 궁금해서, 이번 리듬 게임 [딱! 우다다](https://gw1.kr/udada)에서는 일부러 배경음악과 효과음, 목소리(TTS)를 모두 GPT 플러그인으로 만들어 쓰려고 해 봤습니다.
 
-세 AI 가운데 둘은 인터넷 너머의 GPT와 Fish Audio, 하나는 내 컴퓨터에서 바로 도는 AI입니다. 잴 수 있는 것은 재고, 나머지는 귀로 들었습니다. 게임 하나를 만들며 겪은 한 가지 사례의 후기이니, 어느 AI가 늘 낫다는 뜻이 아니라 참고로 읽어 주세요.
+딱! 우다다는 휴대폰과 태블릿 전용 게임으로, 기기를 바닥에 놓고 손가락 두 개로 걷는 동작으로 합니다.
+
+만든 소리는 평소 쓰던 둘과 견줬습니다. 아래의 '내 컴퓨터'는 Stable Audio 3입니다. 잴 수 있는 것은 재고, 나머지는 귀로 들었습니다. 게임에는 결국 GPT의 음악과 효과음, Fish Audio의 목소리를 넣었습니다. 게임 하나를 만들며 겪은 한 가지 사례의 후기이니, 어느 AI가 늘 낫다는 뜻이 아니라 참고로 읽어 주세요.
 
 | 맡긴 일 | 나았던 쪽 | 까닭 |
 |---|---|---|
@@ -16,7 +18,7 @@ ChatGPT에 소리를 만드는 기능이 생겼습니다. 얼마나 쓸 만한�
 
 ![같은 주문으로 만든 음악, 손뼉, 목소리를 차례로 들려주는 영상](listen.mp4 "소리를 켜고 들어 보세요. 지금 나는 소리를 화면이 따라갑니다.")
 
-흔히 'GPT 사운드'라고 부르지만 그런 이름의 제품은 없습니다. OpenAI는 [소리 생성(sound generation)](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex)이라 하고, 2026년 12월 23일 ChatGPT와 Codex에 들어온 플러그인의 이름은 **Sound**입니다. 내 컴퓨터에서 돌린 것은 [Stable Audio 3](https://stability.ai/news-updates/meet-stable-audio-3-the-model-family-built-for-artistic-experimentation-with-open-weight-models)입니다.
+흔히 'GPT 사운드'라고 부르지만 그런 이름의 제품은 없습니다. OpenAI는 [소리 생성(sound generation)](https://help.openai.com/en/articles/20001764-generating-sound-in-chatgpt-and-codex)이라 하고, 2026년 12월 23일 ChatGPT와 Codex에 들어온 플러그인의 이름은 **Sound**입니다.
 
 ## 음악: 박자는 비겼다
 
