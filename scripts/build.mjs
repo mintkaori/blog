@@ -1,7 +1,7 @@
 // 글방 짓기: posts/의 글을 읽어 dist/에 사이트를 만든다.  node scripts/build.mjs [--drafts]
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
-import { copyFile, mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises'
 import { extname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import sharp from 'sharp'
@@ -19,6 +19,14 @@ const hash = b => createHash('sha256').update(b).digest('hex').slice(0, 10)
 const KO = /[^\x00-\x7f]/g
 export const day = d => { const [y, m, n] = d.split('-').map(Number); return `${y}년 ${m}월 ${n}일` }
 const short = d => { const [, m, n] = d.split('-').map(Number); return `${m}월 ${n}일` }
+/** 제목의 '플러그인(Sound)에게'처럼 괄호에 붙은 말은 괄호 앞뒤에서 줄을 가르지 않는다 */
+const heading = title => esc(title).replace(/[^\s()]*\([^()\s]*\)[^\s()]*/g, '<span class="whole">$&</span>')
+/** 글자나 꾸밈을 고치면 꾸밈과 글꼴 파일의 이름이 바뀐다. 방금 전의 글을 갖고 있는 브라우저(10분)가 옛 파일을 찾아도 깨지지 않게 이틀 동안 함께 내보낸다 */
+export async function keepPast(dist, past, now = Date.now()) {
+  await mkdir(join(past, 'f'), { recursive: true }); const names = async dir => [...(await readdir(dir)).filter(f => /^(style|site|guard)-[0-9a-f]{10}\.(css|js)$/.test(f)), ...(await readdir(join(dir, 'f'))).filter(f => /\.(css|woff2)$/.test(f)).map(f => 'f/' + f)]
+  const fresh = await names(dist); for (const f of fresh) await writeFile(join(past, f), await readFile(join(dist, f)))
+  for (const f of await names(past)) { if (fresh.includes(f)) continue; if (now - (await stat(join(past, f))).mtimeMs < 2 * 864e5) await copyFile(join(past, f), join(dist, f)); else await rm(join(past, f)) }
+}
 /** 글이 쌓일수록 게시판 이름이 굵어진다(0~10단계, style.css의 .w0~.w10) */
 const STEPS = [1, 2, 3, 4, 6, 9, 12, 16, 21, 28]
 export const weight = count => STEPS.filter(s => count >= s).length
@@ -123,7 +131,7 @@ ${posts.length ? '' : '<p class="no-posts">첫 글을 준비하고 있습니다.
     const list = of(p.board.id), i = list.indexOf(p), older = list[i + 1], newer = list[i - 1], near = (q, label) => q ? `<a href="${q.url}"><span>${label}</span><strong>${esc(q.title)}</strong></a>` : ''
     const data = { '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.summary, datePublished: p.date, dateModified: p.updated || p.date, inLanguage: 'ko', author: { '@type': 'Person', name: site.author, url: site.home }, image: `${root}${p.path}card.png`, mainEntityOfPage: root + p.path }
     pages.set(p.path + 'index.html', page({ title: `${p.title} | ${site.name}`, line: p.summary, path: p.path, kind: 'post', now: p.board.id, post: p, more: `<meta property="article:published_time" content="${p.date}">\n<meta name="author" content="${site.author}">\n`, extra: `%%EXTRA ${p.path}%%`, body: `<article>
-<header><h1 class="title here">${esc(p.title)}<i class="dot" aria-hidden="true"></i></h1>
+<header><h1 class="title here">${heading(p.title)}<i class="dot" aria-hidden="true"></i></h1>
 <p class="lead">${esc(p.summary)}</p>
 <p class="when"><a href="${base}${p.board.id}/">${p.board.name}</a><time datetime="${p.date}">${day(p.date)}</time>${p.updated ? `<span>${day(p.updated)} 고침</span>` : ''}</p></header>
 <div class="text">
@@ -187,6 +195,7 @@ ${older || newer ? `<nav class="near" aria-label="${p.board.name}의 다른 글"
   await writeFile(join(pen, 'index.json'), JSON.stringify(kid.index)); await writeFile(join(dist, 'naeun', 'family.json'), JSON.stringify({ repo: site.family }))
   const kidInfo = { repo: site.repo, family: site.family, origin: site.origin, base, home: site.home, style: base + cssFile, script: base + jsFile }
   await writeFile(join(pen, 'index.html'), (await readFile(at('src/naeun-write/index.html'), 'utf8')).replaceAll('%%BASE%%', base).replaceAll('%%STAMP%%', kidStamp).replace('%%SITE%%', () => JSON.stringify(kidInfo).replaceAll('<', '\\u003c')))
+  if (process.env.GITHUB_ACTIONS && dir === at('posts')) await keepPast(dist, at('.cache', 'past'))
   await writeFile(join(dist, 'version.txt'), process.env.GITHUB_SHA || 'local')
   if (!quiet) console.log(`글방: 글 ${posts.length}개 (${site.boards.map(b => `${b.name} ${of(b.id).length}`).join(', ')}) · 기본 글꼴 ${((await readFile(join(dist, main.file))).length / 1000).toFixed(0)}KB`)
   return { site, posts, dist, base }

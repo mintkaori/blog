@@ -4,7 +4,7 @@ import { mkdtemp, mkdir, readFile, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
-import { build, weight } from '../scripts/build.mjs'
+import { build, keepPast, weight } from '../scripts/build.mjs'
 import { render } from '../scripts/markdown.mjs'
 import { check, compose, parse } from '../scripts/head.mjs'
 
@@ -40,4 +40,11 @@ test('첫 화면은 게시판마다 새 글부터 네 개를 보인다', async (
   for (const n of [1, 2, 3, 4, 5]) { await mkdir(join(posts, 'column', String(n)), { recursive: true }); await writeFile(join(posts, 'column', String(n), 'post.md'), compose({ title: `글 ${n}`, date: `2026-12-0${n}`, summary: '한 줄', body: '본문' })) }
   await build({ posts, dist, quiet: true }); const home = await readFile(join(dist, 'index.html'), 'utf8')
   assert.deepEqual([...home.matchAll(/<strong>글 (\d)<\/strong>/g)].map(m => +m[1]), [5, 4, 3, 2])
+})
+test('방금 전의 꾸밈과 글꼴은 이틀 동안 함께 내보내고, 그 뒤에는 치운다', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'blog-')), past = join(root, 'past'), a = join(root, 'a'), b = join(root, 'b'), c = join(root, 'c'), css = n => `style-${String(n).repeat(10)}.css`
+  for (const [d, n] of [[a, 1], [b, 2], [c, 3]]) { await mkdir(join(d, 'f'), { recursive: true }); await writeFile(join(d, css(n)), 'x' + n); await writeFile(join(d, 'f', `base-${n}.woff2`), 'f' + n); await writeFile(join(d, 'index.html'), 'h') }
+  await keepPast(a, past); await keepPast(b, past)
+  assert.equal(await readFile(join(b, css(1)), 'utf8'), 'x1'); assert.equal(await readFile(join(b, 'f', 'base-1.woff2'), 'utf8'), 'f1')
+  await keepPast(c, past, Date.now() + 3 * 864e5); await assert.rejects(readFile(join(c, css(1)))); await assert.rejects(readFile(join(past, css(1)))); assert.equal(await readFile(join(c, css(3)), 'utf8'), 'x3')
 })
