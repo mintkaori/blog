@@ -9,6 +9,7 @@ a.pen-new { background: var(--mint); color: #fff } a.pen-new:hover { background:
 .list .pens { position: relative; z-index: 1; grid-column: 1 / -1; margin-top: 2px }
 .post .pens { margin-top: 18px } .pen-row { margin-top: 26px }
 .boards li { position: relative } .boards .pen-new { position: absolute; right: 0; bottom: .9em; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; font-size: 15.5px; font-weight: 700 }
+@media (min-width: 761px) { .boards .latest { padding-right: 72px } }
 .pen-live { position: fixed; z-index: 8; left: 50%; bottom: max(18px, env(safe-area-inset-bottom)); translate: -50% 0; display: flex; align-items: center; gap: 12px; width: max-content; max-width: calc(100vw - 28px); margin: 0; padding: 12px 20px; border-radius: 16px; background: var(--ink); color: #fff; font-size: 15.5px; line-height: 1.5; box-shadow: 0 10px 30px -12px #14323b80 }
 .pen-live[hidden] { display: none } .pen-live :is(a, button) { flex: none; min-height: 36px; padding: 0 12px; border: 0; border-radius: 10px; background: #ffffff26; color: #fff; font: inherit; font-weight: 720; cursor: pointer } .pen-live a { display: inline-flex; align-items: center }
 .pen-ask { width: min(460px, 100% - 32px); padding: 30px clamp(22px, 5vw, 36px); border: 0; border-radius: 22px; color: var(--ink) } .pen-ask::backdrop { background: #14323b99 }

@@ -105,9 +105,9 @@ ${AI_NOTE}
 `
   const pages = new Map()
 
-  // ---------- 첫 화면: 글이 있는 게시판 ----------
+  // ---------- 첫 화면: 글이 있는 게시판과 새 글 네 개씩(그보다 지난 글은 게시판 이름을 눌러 본다) ----------
   pages.set('index.html', page({ title: site.name, line: site.line, path: '', kind: 'front', now: null, body: `<h1 class="sr-only">${site.name}</h1>
-${posts.length ? '' : '<p class="no-posts">첫 글을 준비하고 있습니다.</p>'}<ul class="boards">${site.boards.map(b => { const list = of(b.id), last = list[0]; return `<li${vacant(b)}><a class="big w${weight(list.length)}" href="${base}${b.id}/" data-dot>${b.name}<i class="dot" aria-hidden="true"></i></a>${last ? `<a class="latest" href="${last.url}"><strong>${esc(last.title)}</strong> <time datetime="${last.date}">${short(last.date)}</time></a>` : '<p class="latest none">아직 글이 없습니다</p>'}</li>` }).join('')}</ul>` }))
+${posts.length ? '' : '<p class="no-posts">첫 글을 준비하고 있습니다.</p>'}<ul class="boards">${site.boards.map(b => { const list = of(b.id); return `<li${vacant(b)}><a class="big w${weight(list.length)}" href="${base}${b.id}/" data-dot>${b.name}<i class="dot" aria-hidden="true"></i></a><div class="latest">${list.slice(0, 4).map(p => `<a href="${p.url}"><strong>${esc(p.title)}</strong> <time datetime="${p.date}">${short(p.date)}</time></a>`).join('') || '<p class="none">아직 글이 없습니다</p>'}</div></li>` }).join('')}</ul>` }))
 
   // ---------- 게시판 ----------
   for (const b of site.boards) {

@@ -55,12 +55,13 @@ img, video { display: block; max-width: 100%; height: auto }
 .no-posts { margin-block: auto; color: var(--soft) }
 .front main { display: flex; padding: 2svh var(--side) }
 .boards { flex: 1; display: flex; flex-direction: column; justify-content: space-evenly }
-.boards li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30vw); align-items: baseline; gap: 4vw }
+.boards li { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30vw); align-items: baseline; align-items: last baseline; gap: 4vw }
 .boards .big { justify-self: start; font-size: clamp(60px, min(11.4vw, 17.4svh), 196px); padding: .02em .12em .06em 0 }
 .latest { font-size: clamp(17px, 1.35vw, 21px); line-height: 1.45 }
-.latest strong { font-weight: 660; letter-spacing: -.035em }
-a.latest:hover strong { text-decoration: underline; text-decoration-color: var(--bar); text-decoration-thickness: 2px; text-underline-offset: 6px }
-.latest time { margin-left: 8px; color: var(--soft); white-space: nowrap; font-size: .86em }
+.latest a { display: block; padding-block: 3px }
+.latest strong { margin-right: 8px; font-weight: 660; letter-spacing: -.035em }
+.latest a:hover strong { text-decoration: underline; text-decoration-color: var(--bar); text-decoration-thickness: 2px; text-underline-offset: 6px }
+.latest time { color: var(--soft); white-space: nowrap; font-size: .86em }
 .none { color: var(--soft) }
 
 /* 게시판 */
@@ -179,7 +180,7 @@ pre code { font: inherit } pre .c { color: var(--soft) } pre .s { color: var(--m
   .front main { padding-block: 1svh }
   .boards li { grid-template-columns: 1fr; gap: 2px }
   .boards .big { font-size: clamp(52px, min(18.4vw, 10.4svh), 120px) }
-  .latest { font-size: 16.5px }
+  .latest { font-size: 16.5px } .latest a { padding-block: 6px }
   .board .big { font-size: clamp(52px, 18.4vw, 120px) }
   .list article { grid-template-columns: 1fr; gap: 7px; padding: 22px 0 }
   .list time { grid-row: auto; grid-column: 1 }

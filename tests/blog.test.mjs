@@ -35,3 +35,9 @@ test('글 하나로 사이트 전체를 짓는다', async () => {
   // 글쓰기 화면은 GitHub가 붙이는 파일 이름표(sha)로 어느 글인지 알아본다
   assert.equal(JSON.parse(await read('write/posts.json'))[0].sha, createHash('sha1').update(`blob ${Buffer.byteLength(source)}\0${source}`).digest('hex'))
 })
+test('첫 화면은 게시판마다 새 글부터 네 개를 보인다', async () => {
+  const root = await mkdtemp(join(tmpdir(), 'blog-')), posts = join(root, 'posts'), dist = join(root, 'dist')
+  for (const n of [1, 2, 3, 4, 5]) { await mkdir(join(posts, 'column', String(n)), { recursive: true }); await writeFile(join(posts, 'column', String(n), 'post.md'), compose({ title: `글 ${n}`, date: `2026-12-0${n}`, summary: '한 줄', body: '본문' })) }
+  await build({ posts, dist, quiet: true }); const home = await readFile(join(dist, 'index.html'), 'utf8')
+  assert.deepEqual([...home.matchAll(/<strong>글 (\d)<\/strong>/g)].map(m => +m[1]), [5, 4, 3, 2])
+})
