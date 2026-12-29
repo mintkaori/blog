@@ -19,6 +19,17 @@
   ],
   "apps": [
     {
+      "id": "ttak-fashion-queen",
+      "title": "딱! 패션여왕",
+      "description": "편지를 읽고 어울리는 옷을 골라 입히는 바느질 이야기 게임",
+      "url": "https://ttak-fashion-queen.vercel.app/",
+      "icon": "icons/ttak-fashion-queen-98ddf076e9.webp",
+      "category": "lesson-game",
+      "tags": [],
+      "updated": "2026-12-29",
+      "scene": "scenes/ttak-fashion-queen-68556d274f.webp"
+    },
+    {
       "id": "udada",
       "title": "딱! 우다다",
       "description": "바닥에 놓고 두 손가락으로 걷는 리듬 게임. 태블릿에 있는 노래나 우리 반 노래로도 걸어요",
@@ -45,7 +56,7 @@
         "수학",
         "3~6학년"
       ],
-      "updated": "2026-12-26"
+      "updated": "2026-12-29"
     },
     {
       "id": "vivid-volt-village",
@@ -59,7 +70,7 @@
         "과학",
         "5~6학년"
       ],
-      "updated": "2026-12-26"
+      "updated": "2026-12-29"
     },
     {
       "id": "slinky",
@@ -73,7 +84,7 @@
         "교실 도구",
         "증강현실"
       ],
-      "updated": "2026-12-24"
+      "updated": "2026-12-29"
     },
     {
       "id": "vivid-shadow-lab",
@@ -87,7 +98,7 @@
         "과학",
         "5~6학년"
       ],
-      "updated": "2026-12-21"
+      "updated": "2026-12-29"
     },
     {
       "id": "vivid-science-lab",
@@ -101,7 +112,7 @@
         "과학",
         "5~6학년"
       ],
-      "updated": "2026-12-19"
+      "updated": "2026-12-29"
     },
     {
       "id": "santa-village",
@@ -339,5 +350,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-29T09:57:10.700Z"
+  "saved": "2026-12-29T10:48:19.190Z"
 }
