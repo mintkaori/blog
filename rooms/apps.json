@@ -24,10 +24,10 @@
       "description": "편지를 읽고 어울리는 옷을 골라 입히는 바느질 이야기 게임",
       "url": "https://ttak-fashion-queen.vercel.app/",
       "icon": "icons/ttak-fashion-queen-98ddf076e9.webp",
+      "scene": "scenes/ttak-fashion-queen-og.webp",
       "category": "lesson-game",
       "tags": [],
-      "updated": "2026-12-29",
-      "scene": "scenes/ttak-fashion-queen-68556d274f.webp"
+      "updated": "2026-12-29"
     },
     {
       "id": "udada",
@@ -350,5 +350,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-29T10:48:19.190Z"
+  "saved": "2026-12-29T11:32:10.804Z"
 }
