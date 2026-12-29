@@ -21,13 +21,16 @@
     {
       "id": "ttak-fashion-queen",
       "title": "딱! 패션여왕",
-      "description": "편지를 읽고 어울리는 옷을 골라 입히는 바느질 이야기 게임",
+      "description": "편지를 읽고 날씨에 맞는 옷을 골라 주는 바느질 이야기. 이름을 적으면 우리 아이가 주인공이 돼요",
       "url": "https://ttak-fashion-queen.vercel.app/",
       "icon": "icons/ttak-fashion-queen-98ddf076e9.webp",
       "scene": "scenes/ttak-fashion-queen-og.webp",
       "category": "lesson-game",
-      "tags": [],
-      "updated": "2026-12-29"
+      "tags": [
+        "통합교과",
+        "1~2학년"
+      ],
+      "updated": "2026-12-30"
     },
     {
       "id": "udada",
@@ -350,5 +353,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-29T11:32:10.804Z"
+  "saved": "2026-12-29T15:46:25.099Z"
 }
