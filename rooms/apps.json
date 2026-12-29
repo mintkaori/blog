@@ -158,7 +158,7 @@
     {
       "id": "pretender",
       "title": "프리텐더",
-      "description": "모두 AI의 탈을 쓰고 떠드는 채팅방에서 진짜 AI 하나를 찾아내는 추리 파티게임",
+      "description": "모두 끝까지 AI인 척하는 채팅방에서 진짜 AI 하나를 찾아내는 추리 파티게임",
       "url": "https://pretender-production.up.railway.app",
       "icon": "icons/pretender.png",
       "category": "play-3d",
@@ -166,7 +166,7 @@
         "추리",
         "여럿이"
       ],
-      "updated": "2026-12-11"
+      "updated": "2026-12-29"
     },
     {
       "id": "kkukkuk-playground",
@@ -339,5 +339,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-29T09:05:30.696Z"
+  "saved": "2026-12-29T09:57:10.700Z"
 }
