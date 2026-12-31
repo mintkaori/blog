@@ -24,13 +24,13 @@
       "description": "하룻밤 사이에 삭은 비단의 까닭을 실험으로 밝히는 초실감 과학 사극. 산과 염기 단원, 실험 후 10분 정리 활동으로",
       "url": "https://vivid-dye.vercel.app/",
       "icon": "icons/vivid-dye.webp",
+      "scene": "scenes/vivid-dye-2.webp",
       "category": "lesson-game",
       "tags": [
         "과학",
         "5~6학년"
       ],
-      "updated": "2026-12-31",
-      "scene": "scenes/vivid-dye.webp"
+      "updated": "2026-12-31"
     },
     {
       "id": "ttak-fashion-queen",
@@ -367,5 +367,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-31T04:44:26.664Z"
+  "saved": "2026-12-31T04:49:23.870Z"
 }
