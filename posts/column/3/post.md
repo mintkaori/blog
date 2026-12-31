@@ -75,7 +75,7 @@ Her mouth stays closed, her eyes slowly widen.
 
 | 일 | 도구 |
 |---|---|
-| 그림을 영상으로 | [힉스필드](https://higgsfield.ai)의 MAGI-2.5, Seedance 2.6, Muse Video 2.0, Kling 4.5 Preview와 Grok |
+| 그림을 영상으로 | [힉스필드](https://higgsfield.ai)의 MAGI-2.5, Seedance 2.6, Muse Video 2.0, Kling 4.5 Preview와 Grok | 무료크레딧 한도 내 생성
 | 말하는 얼굴 | LongCat-Video-Avatar 1.6(내 컴퓨터) |
 | 사이 그림 채우기, 느리게 하기 | [RIFE](https://github.com/nihui/rife-ncnn-vulkan)(내 컴퓨터) |
 | 목소리 | Fish Audio, Supertonic 3(내 컴퓨터) |
