@@ -48,7 +48,11 @@
     {
       "app": "vivid-dye",
       "area": "matter"
+    },
+    {
+      "app": "vivid-plant",
+      "area": "life"
     }
   ],
-  "saved": "2026-12-31T04:49:23.870Z"
+  "saved": "2027-01-01T04:16:18.587Z"
 }

@@ -24,13 +24,13 @@
       "description": "땅속의 물이 꼭대기까지 오르는 길을 여섯 가지 실험으로 밝히고, 실험을 마칠 때마다 내 꽃이 자라는 초실감 과학 실험실",
       "url": "https://vivid-plant.vercel.app/",
       "icon": "icons/vivid-plant.webp",
+      "scene": "scenes/vivid-plant-2.webp",
       "category": "lesson-game",
       "tags": [
         "과학",
         "5~6학년"
       ],
-      "updated": "2027-01-01",
-      "scene": "scenes/vivid-plant.webp"
+      "updated": "2027-01-01"
     },
     {
       "id": "vivid-dye",
@@ -381,5 +381,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2027-01-01T04:15:24.838Z"
+  "saved": "2027-01-01T04:16:18.587Z"
 }
