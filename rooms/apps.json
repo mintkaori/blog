@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "vivid-plant",
+      "title": "Vivid 식물 과학 실험실",
+      "description": "땅속의 물이 꼭대기까지 오르는 길을 여섯 가지 실험으로 밝히고, 실험을 마칠 때마다 내 꽃이 자라는 초실감 과학 실험실",
+      "url": "https://vivid-plant.vercel.app/",
+      "icon": "icons/vivid-plant.webp",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "5~6학년"
+      ],
+      "updated": "2027-01-01",
+      "scene": "scenes/vivid-plant.webp"
+    },
+    {
       "id": "vivid-dye",
       "title": "Vivid : 산과염기편",
       "description": "하룻밤 사이에 삭은 비단의 까닭을 실험으로 밝히는 초실감 과학 사극. 산과 염기 단원, 실험 후 10분 정리 활동으로",
@@ -367,5 +381,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2026-12-31T04:49:23.870Z"
+  "saved": "2027-01-01T04:15:24.838Z"
 }
