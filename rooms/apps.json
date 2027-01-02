@@ -24,14 +24,14 @@
       "description": "아이들 활동할 때 틀어 주는 음악. 다 했어요와 타이머, 간단한 의견 모으기까지 한 화면에서",
       "url": "https://ttak-class-bgm.mintring125.workers.dev/",
       "icon": "icons/ttak-class-bgm.webp",
+      "scene": "scenes/ttak-class-bgm-logo.webp",
       "category": "tool",
       "tags": [
         "활동 음악",
         "타이머",
         "다 했어요"
       ],
-      "updated": "2027-01-02",
-      "scene": "scenes/ttak-class-bgm.webp"
+      "updated": "2027-01-02"
     },
     {
       "id": "vivid-sound",
@@ -410,5 +410,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2027-01-02T07:59:59.058Z"
+  "saved": "2027-01-02T08:01:14.013Z"
 }
