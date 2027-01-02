@@ -19,6 +19,20 @@
   ],
   "apps": [
     {
+      "id": "vivid-sound",
+      "title": "Vivid 소리실험실",
+      "description": "마이크에 소리 내면 해금과 바이올린이 따라 켜고, 과학자의 눈으로 떨림을 느리게 보는 초실감 과학 실험실",
+      "url": "https://vivid-sound.vercel.app/",
+      "icon": "icons/vivid-sound.webp",
+      "category": "lesson-game",
+      "tags": [
+        "과학",
+        "3~4학년"
+      ],
+      "updated": "2027-01-02",
+      "scene": "scenes/vivid-sound.webp"
+    },
+    {
       "id": "vivid-plant",
       "title": "Vivid 식물 과학 실험실",
       "description": "땅속의 물이 꼭대기까지 오르는 길을 여섯 가지 실험으로 밝히고, 실험을 마칠 때마다 내 꽃이 자라는 초실감 과학 실험실",
@@ -381,5 +395,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2027-01-01T04:16:18.587Z"
+  "saved": "2027-01-02T05:48:08.002Z"
 }
