@@ -19,18 +19,33 @@
   ],
   "apps": [
     {
+      "id": "ttak-class-bgm",
+      "title": "딱! 교실BGM",
+      "description": "아이들 활동할 때 틀어 주는 음악. 다 했어요와 타이머, 간단한 의견 모으기까지 한 화면에서",
+      "url": "https://ttak-class-bgm.mintring125.workers.dev/",
+      "icon": "icons/ttak-class-bgm.webp",
+      "category": "tool",
+      "tags": [
+        "활동 음악",
+        "타이머",
+        "다 했어요"
+      ],
+      "updated": "2027-01-02",
+      "scene": "scenes/ttak-class-bgm.webp"
+    },
+    {
       "id": "vivid-sound",
       "title": "Vivid 소리실험실",
       "description": "마이크에 소리 내면 해금과 바이올린이 따라 켜고, 과학자의 눈으로 떨림을 느리게 보는 초실감 과학 실험실",
       "url": "https://vivid-sound.vercel.app/",
       "icon": "icons/vivid-sound.webp",
+      "scene": "scenes/vivid-sound.webp",
       "category": "lesson-game",
       "tags": [
         "과학",
         "3~4학년"
       ],
-      "updated": "2027-01-02",
-      "scene": "scenes/vivid-sound.webp"
+      "updated": "2027-01-02"
     },
     {
       "id": "vivid-plant",
@@ -395,5 +410,5 @@
       "updated": "2025-11-30"
     }
   ],
-  "saved": "2027-01-02T05:48:08.002Z"
+  "saved": "2027-01-02T07:59:59.058Z"
 }
